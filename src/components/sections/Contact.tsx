@@ -127,7 +127,7 @@ export function Contact() {
       id="kontak"
       ref={sectionRef}
       aria-labelledby="contact-heading"
-      className="section-poster relative overflow-x-clip border-b-2 border-ink bg-canvas"
+      className="section-poster relative overflow-x-clip bg-canvas"
     >
       <svg aria-hidden="true" width="0" height="0" className="absolute">
         <defs>

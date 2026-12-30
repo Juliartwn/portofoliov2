@@ -45,7 +45,7 @@ export function LogoWall() {
       id="tools"
       ref={sectionRef}
       aria-labelledby="logowall-heading"
-      className="marquee-wrap overflow-x-clip border-b-2 border-ink bg-canvas py-14 md:py-20"
+      className="marquee-wrap overflow-x-clip bg-canvas py-14 md:py-20"
     >
       <div className="mx-auto max-w-[1200px] px-6 text-center">
         <p data-reveal className="text-xs font-bold tracking-widest text-muted uppercase">

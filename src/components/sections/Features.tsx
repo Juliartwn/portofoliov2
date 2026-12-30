@@ -74,9 +74,9 @@ function Headline({ ids, mobile = false }: { ids: Ids; mobile?: boolean }) {
 
       {!mobile && (
         <g>
-          <Card ids={ids} x={108} y={188} w={136} h={54} rotate={-15} fill="fill-paper">
-            <path d="M-50-12 h12 l5 5 h13 v19 h-30z" className="fill-primary stroke-ink" strokeWidth="4" strokeLinejoin="round" />
-            <text x="15" y="6" textAnchor="middle" fontSize="18" fontWeight="800" className="fill-ink font-sans">PROJECTS</text>
+          <Card ids={ids} x={120} y={188} w={175} h={54} rotate={-15} fill="fill-paper">
+            <path d="M-68-12 h12 l5 5 h13 v19 h-30z" className="fill-primary stroke-ink" strokeWidth="4" strokeLinejoin="round" />
+            <text x="22" y="6" textAnchor="middle" fontSize="18" fontWeight="800" className="fill-ink font-sans">PROJECTS</text>
           </Card>
           <Card ids={ids} x={142} y={350} w={112} h={88} rotate={-21} fill="fill-ink">
             <g fill="none" className="stroke-primary" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round">
@@ -139,7 +139,7 @@ export function Features() {
       id="proyek"
       ref={sectionRef}
       aria-labelledby="features-heading"
-      className="section-poster relative overflow-x-clip border-b-2 border-ink bg-canvas"
+      className="section-poster relative overflow-x-clip bg-canvas"
     >
       {/* Filter dan mask bercak */}
       <svg aria-hidden="true" width="0" height="0" className="absolute">
@@ -174,7 +174,7 @@ export function Features() {
           </h2>
           <Headline ids={ids} />
           <Headline ids={ids} mobile />
-          <p className="mx-auto mt-3 max-w-[60ch] md:-mt-10 text-lg leading-relaxed text-muted">{SITE.features.intro}</p>
+          <p className="mx-auto mt-10 max-w-[60ch] md:-mt-5 text-lg leading-relaxed text-muted">{SITE.features.intro}</p>
         </div>
 
         <div className="mt-10 flex flex-col gap-20 md:mt-14 md:gap-24">
