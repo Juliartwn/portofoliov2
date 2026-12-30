@@ -1,0 +1,196 @@
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #39d353;
+  --color-lime: #c6e86b;
+  --color-teal: #4fd1b5;
+  --color-sun: #ffc93c;
+  --color-coral: #ff7a6b;
+  --color-ink: #0b1a14;
+  --color-canvas: #f1f6ec;
+  --color-paper: #ffffff;
+  --color-forest: #12482b;
+  --color-muted: #43574d;
+  --color-on-dark: #ecf5ee;
+
+  --font-display: "Anton", sans-serif;
+  --font-sans: "Rubik Variable", sans-serif;
+  --font-mono: "JetBrains Mono Variable", monospace;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    line-height: 1.6;
+    overflow-x: clip;
+  }
+
+  h1,
+  h2 {
+    font-family: var(--font-display);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: var(--color-lime);
+    color: var(--color-ink);
+  }
+}
+
+/* Neo-brutalist hard offset shadows (no blur) */
+.shadow-btn-ink {
+  box-shadow: 4px 4px 0 var(--color-primary);
+}
+.shadow-btn-ink:hover {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 var(--color-primary);
+}
+.shadow-btn-ink:active {
+  transform: translate(4px, 4px);
+  box-shadow: 0 0 0 var(--color-primary);
+}
+
+.shadow-btn-sun {
+  box-shadow: 4px 4px 0 var(--color-ink);
+}
+.shadow-btn-sun:hover {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 var(--color-ink);
+}
+.shadow-btn-sun:active {
+  transform: translate(4px, 4px);
+  box-shadow: 0 0 0 var(--color-ink);
+}
+
+.shadow-btn-outline {
+  box-shadow: 4px 4px 0 var(--color-ink);
+}
+.shadow-btn-outline:hover {
+  transform: translate(2px, 2px);
+  box-shadow: 2px 2px 0 var(--color-ink);
+}
+.shadow-btn-outline:active {
+  transform: translate(4px, 4px);
+  box-shadow: 0 0 0 var(--color-ink);
+}
+
+.shadow-panel {
+  box-shadow: 8px 8px 0 var(--color-ink);
+}
+
+.shadow-panel-primary {
+  box-shadow: 8px 8px 0 var(--color-primary);
+}
+
+.shadow-card {
+  box-shadow: 5px 5px 0 var(--color-ink);
+}
+
+/* Slight subtle dot grid for Stack Wheel backdrop (Sentry style) */
+.canvas-dot-grid {
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--color-ink) 9%, transparent) 1.2px,
+    transparent 1.2px
+  );
+  background-size: 28px 28px;
+}
+
+/* Anchor scroll offset for sticky navbar */
+section[id] {
+  scroll-margin-top: 4.5rem;
+}
+
+/* Section spacing */
+.section-poster {
+  padding-block: clamp(5rem, 10vw, 9rem);
+}
+
+/* Marquee strips */
+@keyframes marquee-left {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes marquee-right {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.animate-marquee-left {
+  animation: marquee-left 28s linear infinite;
+}
+
+.animate-marquee-right {
+  animation: marquee-right 32s linear infinite;
+}
+
+.animate-marquee-slow {
+  animation: marquee-left 36s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee-left,
+  .animate-marquee-right,
+  .animate-marquee-slow {
+    animation: none;
+  }
+
+  .shadow-btn-ink:hover,
+  .shadow-btn-sun:hover,
+  .shadow-btn-outline:hover {
+    transform: none;
+  }
+
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Dark thin scrollbar for code blocks */
+.code-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-primary) var(--color-ink);
+}
+
+.code-scroll::-webkit-scrollbar {
+  height: 8px;
+}
+
+.code-scroll::-webkit-scrollbar-track {
+  background: var(--color-ink);
+}
+
+.code-scroll::-webkit-scrollbar-thumb {
+  background-color: var(--color-forest);
+  border-radius: 999px;
+}
+
+.code-scroll::-webkit-scrollbar-thumb:hover {
+  background-color: var(--color-primary);
+}

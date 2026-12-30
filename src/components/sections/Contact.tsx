@@ -1,0 +1,260 @@
+import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { animate, createScope, stagger } from 'animejs'
+import { Mail } from 'lucide-react'
+import monkey from '../../assets/contact-monkey.webp'
+import { SITE } from '../../data/site'
+import { Button } from '../ui/Button'
+
+const SOCIALS = [
+  {
+    label: 'GitHub',
+    href: 'https://github.com/',
+    viewBox: '0 0 16 16',
+    path: 'M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0016 8c0-4.42-3.58-8-8-8z',
+  },
+  {
+    label: 'LinkedIn',
+    href: 'https://www.linkedin.com/',
+    viewBox: '0 0 24 24',
+    path: 'M2.5 8.5h4.2V22H2.5V8.5ZM4.6 2a2.45 2.45 0 1 1 0 4.9 2.45 2.45 0 0 1 0-4.9ZM9.3 8.5h4v1.85h.06c.56-1 1.92-2.2 3.95-2.2 4.22 0 5 2.78 5 6.4V22h-4.17v-6.62c0-1.58-.03-3.6-2.2-3.6-2.2 0-2.53 1.72-2.53 3.5V22H9.3V8.5Z',
+  },
+  {
+    label: 'X',
+    href: 'https://x.com/',
+    viewBox: '0 0 24 24',
+    path: 'M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231 5.451-6.231Zm-1.161 17.52h1.833L7.084 4.126H5.117L17.083 19.77Z',
+  },
+]
+
+const INTRO =
+  'Punya ide, proyek, atau sekadar ingin say hi? Langsung aja hubungi gue lewat email atau platform favorit kamu.'
+
+function Plus({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
+  return (
+    <g transform={`translate(${x} ${y}) rotate(-10) scale(${s})`}>
+      <path data-twinkle className="fill-primary" style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
+        d="M-5-17H5V-5H17V5H5V17H-5V5H-17V-5H-5Z" />
+    </g>
+  )
+}
+
+type GrainIds = { dots: string; fade: string; halo: string; title: string }
+
+/** Titik-titik noise di atas sebuah bentuk. Dengan fade, pekat di bawah saja. */
+function Grain({ ids, children, opacity = 0.3, fade = false }: {
+  ids: GrainIds; children: ReactNode; opacity?: number; fade?: boolean
+}) {
+  return (
+    <g mask={fade ? `url(#${ids.fade})` : undefined} opacity={opacity} pointerEvents="none" aria-hidden="true">
+      <g filter={`url(#${ids.dots})`}>{children}</g>
+    </g>
+  )
+}
+
+
+
+/** Stiker KONTAK + judul. Di HP stiker dan garisnya digeser ke tengah. */
+function TitleArt({ ids, mobile = false }: { ids: GrainIds; mobile?: boolean }) {
+  const scribble = 'M510 462 C590 440 690 428 757 430 L580 465 C610 457 640 455 665 456'
+  const lines = [
+    { transform: `translate(${mobile ? 410 : 252} 346) rotate(-6.5)`, size: 128, length: 270, text: 'YUK,' },
+    { transform: 'translate(250 459) rotate(-6)', size: 132, length: 590, text: 'NGOBROL!' },
+  ]
+  return (
+    <svg aria-hidden="true" viewBox={mobile ? '225 80 640 405' : '120 120 730 355'}
+      className={mobile ? 'mx-auto block h-auto w-full max-w-[480px] lg:hidden' : 'hidden h-auto w-full lg:block'}>
+      <g transform={mobile ? 'translate(245 -34)' : undefined} className="stroke-primary" strokeWidth="14" strokeLinecap="round">
+        <path d="M184 162 L203 201 M144 176 L181 214 M131 229 L178 239" />
+      </g>
+      <g transform={`translate(${mobile ? 560 : 333} ${mobile ? 140 : 172}) rotate(-9)`}>
+        <rect x="-90" y="-34" width="190" height="76" rx="16" className="fill-ink" />
+        <rect x="-95" y="-39" width="190" height="76" rx="16" className="fill-paper stroke-ink" strokeWidth="5" />
+        <Grain ids={ids} fade>
+          <rect x="-95" y="-39" width="190" height="76" rx="16" className="fill-forest" />
+        </Grain>
+        <text y="12" textAnchor="middle" fontSize="35" fontWeight="800" className="fill-ink font-sans">KONTAK</text>
+      </g>
+      {lines.map((t) => (
+        <g key={t.text} transform={t.transform} className="font-display">
+          <text fontSize={t.size} textLength={t.length} lengthAdjust="spacingAndGlyphs" className="fill-ink">
+            {t.text}
+          </text>
+          <g mask={`url(#${ids.title})`} opacity="0.7">
+            <g filter={`url(#${ids.dots})`}>
+              <text fontSize={t.size} textLength={t.length} lengthAdjust="spacingAndGlyphs" className="fill-primary">
+                {t.text}
+              </text>
+            </g>
+          </g>
+        </g>
+      ))}
+      <path d={scribble} fill="none" className="stroke-primary" strokeWidth="11" strokeLinecap="round" strokeLinejoin="round" />
+      <g filter={`url(#${ids.dots})`} opacity="0.4">
+        <path d={scribble} fill="none" className="stroke-forest" strokeWidth="11" strokeLinecap="round" />
+      </g>
+    </svg>
+  )
+}
+
+export function Contact() {
+  const sectionRef = useRef<HTMLElement>(null)
+  const uid = useId().replace(/:/g, '')
+  const grain: GrainIds = { dots: `dots-${uid}`, fade: `fade-${uid}`, halo: `halo-${uid}`, title: `title-${uid}` }
+
+  useEffect(() => {
+    const scope = createScope({
+      root: sectionRef,
+      mediaQueries: { reduceMotion: '(prefers-reduced-motion: reduce)' },
+    }).add((self) => {
+      if (self?.matches.reduceMotion) return
+      animate('[data-twinkle]', {
+        scale: [0.7, 1.15],
+        rotate: [-8, 8],
+        duration: 1100,
+        delay: stagger(180),
+        ease: 'inOutSine',
+        loop: true,
+        alternate: true,
+      })
+    })
+    return () => {
+      scope.revert()
+    }
+  }, [])
+
+  return (
+    <section
+      id="kontak"
+      ref={sectionRef}
+      aria-labelledby="contact-heading"
+      className="section-poster relative overflow-x-clip border-b-2 border-ink bg-canvas"
+    >
+      <svg aria-hidden="true" width="0" height="0" className="absolute">
+        <defs>
+          <filter id={grain.dots} x="-10%" y="-10%" width="120%" height="120%" colorInterpolationFilters="sRGB">
+            <feTurbulence type="fractalNoise" baseFrequency="0.5" numOctaves="1" seed="7" result="noise" />
+            <feColorMatrix in="noise" result="specks" type="matrix"
+              values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  18 0 0 0 -10" />
+            <feComposite in="SourceGraphic" in2="specks" operator="in" />
+          </filter>
+          <linearGradient id={`${grain.fade}-g`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0.3" stopColor="black" />
+            <stop offset="1" stopColor="white" />
+          </linearGradient>
+          <mask id={grain.fade} maskContentUnits="objectBoundingBox">
+            <rect width="1" height="1" fill={`url(#${grain.fade}-g)`} />
+          </mask>
+          {/* Khusus judul: bercak di bagian bawah huruf (baseline = 0) */}
+          <linearGradient id={`${grain.title}-g`} gradientUnits="userSpaceOnUse" x1="0" y1="-80" x2="0" y2="0">
+            <stop offset="0" stopColor="black" />
+            <stop offset="1" stopColor="white" />
+          </linearGradient>
+          <mask id={grain.title} maskUnits="userSpaceOnUse" x="-20" y="-220" width="820" height="280">
+            <rect x="-20" y="-220" width="820" height="280" fill={`url(#${grain.title}-g)`} />
+          </mask>
+          <radialGradient id={grain.halo}>
+            <stop offset="0.3" style={{ stopColor: '#5fd068', stopOpacity: 0.8 }} />
+            <stop offset="1" style={{ stopColor: '#5fd068', stopOpacity: 0 }} />
+          </radialGradient>
+        </defs>
+      </svg>
+
+      <div className="relative mx-auto grid max-w-[1280px] items-center gap-8 px-4 py-10 sm:px-6 md:py-16 lg:grid-cols-[73fr_88fr]">
+        <div className="min-w-0">
+          <h2 id="contact-heading" className="sr-only">Kontak: Yuk, ngobrol!</h2>
+          <TitleArt ids={grain} />
+          <TitleArt ids={grain} mobile />
+
+          <div className="text-center lg:pl-[18%] lg:text-left">
+            <p className="mx-auto mt-4 max-w-[36ch] lg:mx-0 text-lg leading-relaxed md:text-xl">{INTRO}</p>
+
+            <div className="mt-7 flex flex-col items-center gap-5 sm:flex-row sm:justify-center lg:justify-start">
+              <span className="relative inline-flex">
+                <Button href={`mailto:${SITE.email}`} variant="alt" size="lg">
+                  <Mail className="h-5 w-5" strokeWidth={2.2} />
+                  Kirim email
+                </Button>
+                <svg aria-hidden="true" className="pointer-events-none absolute inset-1 h-[calc(100%-8px)] w-[calc(100%-8px)]">
+                  <Grain ids={grain} fade opacity={0.25}>
+                    <rect width="100%" height="100%" rx="10" className="fill-forest" />
+                  </Grain>
+                </svg>
+              </span>
+              <span aria-hidden="true" className="hidden h-14 w-0.5 bg-ink sm:block" />
+              <ul className="flex gap-3">
+                {SOCIALS.map((s) => (
+                  <li key={s.label}>
+                    <a href={s.href} target="_blank" rel="noreferrer" aria-label={s.label}
+                      className="flex h-14 w-14 items-center justify-center rounded-2xl border-2 border-ink text-ink transition-transform hover:-translate-y-1">
+                      <svg aria-hidden="true" viewBox={s.viewBox} className="h-7 w-7 fill-current">
+                        <path d={s.path} />
+                      </svg>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        {/* Monyet santai di bean bag */}
+        <svg viewBox="875 170 850 610" role="img" aria-label="Maskot monyet santai di bean bag sambil main HP"
+          className="mx-auto block h-auto w-full max-w-[560px] lg:max-w-none">
+          <ellipse cx="1275" cy="724" rx="400" ry="46" className="fill-lime" opacity="0.4" />
+          <Grain ids={grain} opacity={0.5}>
+            <ellipse cx="1275" cy="724" rx="400" ry="46" className="fill-primary" />
+          </Grain>
+          <image href={monkey} x="944" y="293" width="673" height="472" />
+
+          {/* Balon email */}
+            <g transform="translate(1010 274) rotate(-16)">
+              <path d="M-42-48 H42 Q58-48 58-32 V26 Q58 42 42 42 H36 L46 66 L10 42 H-42 Q-58 42-58 26 V-32 Q-58-48-42-48Z"
+                transform="translate(5 7)" className="fill-forest" />
+              <path d="M-42-48 H42 Q58-48 58-32 V26 Q58 42 42 42 H36 L46 66 L10 42 H-42 Q-58 42-58 26 V-32 Q-58-48-42-48Z"
+                className="fill-paper stroke-ink" strokeWidth="5" />
+              <Grain ids={grain} fade>
+                <path d="M-42-48 H42 Q58-48 58-32 V26 Q58 42 42 42 H36 L46 66 L10 42 H-42 Q-58 42-58 26 V-32 Q-58-48-42-48Z" className="fill-forest" />
+              </Grain>
+              <rect x="-28" y="-22" width="56" height="39" rx="5" className="fill-sun stroke-ink" strokeWidth="5" />
+              <path d="M-26-18 L0 2 L26-18" fill="none" className="stroke-ink" strokeWidth="5" />
+            </g>
+
+          {/* Pesawat kertas */}
+          <path d="M1497 217 C1570 205 1610 235 1602 265 C1598 285 1588 290 1586 292" fill="none"
+            className="stroke-ink" strokeWidth="3" strokeDasharray="11 10" strokeLinecap="round" />
+          <path d="M1390 193 L1493 182 L1453 255 L1433 220Z M1433 220 L1493 182" className="fill-lime stroke-ink"
+            strokeWidth="6" strokeLinejoin="round" />
+          <Grain ids={grain} opacity={0.4}>
+            <path d="M1390 193 L1493 182 L1453 255 L1433 220Z" className="fill-forest" />
+          </Grain>
+
+          <g className="stroke-sun" strokeWidth="15" strokeLinecap="round">
+            <path d="M1315 222 L1299 274 M1352 244 L1324 288 M1371 285 L1333 304" />
+          </g>
+
+          {/* Jendela ajakan */}
+          <g transform="translate(1596 397) rotate(7)">
+            <rect x="-105" y="-67" width="222" height="146" rx="14" className="fill-forest" />
+            <rect x="-111" y="-73" width="222" height="146" rx="14" className="fill-paper stroke-ink" strokeWidth="5" />
+            <Grain ids={grain} fade>
+              <rect x="-111" y="-73" width="222" height="146" rx="14" className="fill-forest" />
+            </Grain>
+            <path d="M-108-38 V-61 Q-108-70-99-70 H99 Q108-70 108-61 V-38Z" className="fill-forest" />
+            <circle cx="-89" cy="-54" r="6" className="fill-coral" />
+            <circle cx="-69" cy="-54" r="6" className="fill-sun" />
+            <circle cx="-49" cy="-54" r="6" className="fill-primary" />
+            <g fontSize="31" fontWeight="800" className="fill-ink font-sans">
+              <text x="-84" y="1">Let’s</text>
+              <text x="-84" y="37">connect!</text>
+            </g>
+          </g>
+          <path d="M1649 461 L1699 488 L1677 494 L1690 514 L1675 522 L1663 501 L1650 515Z"
+            className="fill-lime stroke-ink" strokeWidth="5" strokeLinejoin="round" />
+
+          <Plus x={937} y={447} s={1.1} />
+          <Plus x={1634} y={625} s={1.1} />
+        </svg>
+      </div>
+    </section>
+  )
+}
