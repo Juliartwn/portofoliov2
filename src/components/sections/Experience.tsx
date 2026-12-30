@@ -1,29 +1,87 @@
-import { useState } from 'react'
-import { Award, Briefcase, ChevronLeft, ChevronRight, FileText, ShieldCheck } from 'lucide-react'
+import { useEffect, useState, type CSSProperties } from 'react'
+import { animate, createScope, stagger } from 'animejs'
+import { Briefcase, ChevronLeft, ChevronRight, ExternalLink, ShieldCheck, FileText } from 'lucide-react'
 import { CERTIFICATES, INTERNSHIP, type CertificateItem } from '../../data/experience'
+import { Button } from '../ui/Button'
 import { SITE } from '../../data/site'
 import { useReveal } from '../../hooks/useReveal'
-import { Button } from '../ui/Button'
-import { Card } from '../ui/Card'
-import { MonkeyMascot } from '../ui/MonkeyMascot'
+import duo from '../../assets/experience-duo.webp'
 import { Tag } from '../ui/Tag'
 
-function CertificateCardVisual({
-  cert,
-  compact = false,
-}: {
-  cert: CertificateItem
-  compact?: boolean
+/** Tekstur bintik: noise SVG kecil yang diulang sebagai background. */
+function noise(r: number, g: number, b: number) {
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n' x='0' y='0' width='100%' height='100%' color-interpolation-filters='sRGB'><feTurbulence type='fractalNoise' baseFrequency='.65' numOctaves='1' seed='7' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 ${r} 0 0 0 0 ${g} 0 0 0 0 ${b} 18 0 0 0 -10'/></filter><rect width='160' height='160' filter='url(#n)'/></svg>`
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`
+}
+
+const GREEN = noise(0.24, 0.81, 0.37)
+const DARK = noise(0.06, 0.12, 0.1)
+
+function fadeMask(mask: string): CSSProperties {
+  return { maskImage: mask, WebkitMaskImage: mask }
+}
+
+/** Lapisan bintik di atas kotak. Induknya harus `relative`. */
+function Grain({ color = GREEN, opacity = 0.5, mask = 'linear-gradient(transparent 30%, black)' }: {
+  color?: string; opacity?: number; mask?: string
 }) {
+  return (
+    <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[inherit]"
+      style={{ backgroundImage: color, opacity, ...fadeMask(mask) }} />
+  )
+}
+
+/** Teks dengan bintik di bagian bawah huruf. */
+function GrainText({ children }: { children: string }) {
+  return (
+    <span className="relative inline-block">
+      {children}
+      <span aria-hidden="true" className="pointer-events-none absolute inset-0 select-none"
+        style={{
+          color: 'transparent',
+          backgroundImage: GREEN,
+          backgroundClip: 'text',
+          WebkitBackgroundClip: 'text',
+          opacity: 0.75,
+          ...fadeMask('linear-gradient(transparent 45%, black 90%)'),
+        }}>
+        {children}
+      </span>
+    </span>
+  )
+}
+
+function Plus({ className }: { className: string }) {
+  return (
+    <svg aria-hidden="true" viewBox="-18 -18 36 36" className={`pointer-events-none absolute h-6 w-6 fill-primary ${className}`}>
+      <path data-twinkle style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
+        d="M-5-17H5V-5H17V5H5V17H-5V5H-17V-5H-5Z" />
+    </svg>
+  )
+}
+
+function Sparks({ className }: { className: string }) {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 60 60" fill="none" strokeWidth="7" strokeLinecap="round"
+      className={`pointer-events-none absolute h-14 w-14 ${className}`}>
+      <path d="M8 34 L14 8 M22 40 L42 18 M28 52 L54 44" />
+    </svg>
+  )
+}
+
+function CertificateCardVisual({ cert, compact = false }: { cert: CertificateItem; compact?: boolean }) {
   if (cert.image) {
     return (
-      <img
-        src={cert.image}
-        alt={`Sertifikat ${cert.title}`}
-        className={`w-full rounded-[12px] border-2 border-ink bg-ink object-cover ${
-          compact ? 'aspect-[16/10]' : 'aspect-[16/9.5]'
-        }`}
-      />
+      <span className="relative block rounded-[12px]">
+        <img
+          src={cert.image}
+          alt={`Sertifikat ${cert.title}`}
+          className={`w-full rounded-[12px] border-2 border-ink bg-ink object-cover ${
+            compact ? 'aspect-[16/10]' : 'aspect-[16/9.5]'
+          }`}
+        />
+        <Grain color={DARK} opacity={0.12} />
+      </span>
     )
   }
 
@@ -33,38 +91,34 @@ function CertificateCardVisual({
         compact ? 'aspect-[16/10] p-4' : 'aspect-[16/9.5] p-6 sm:p-8'
       }`}
     >
+      <Grain opacity={0.35} />
       {/* Subtle decorative corner stripe */}
       <div
         aria-hidden="true"
         className="absolute top-0 right-0 h-20 w-20 translate-x-6 -translate-y-6 rotate-45 border-2 border-ink bg-lime"
       />
 
-      <div className="flex items-start justify-between gap-3">
+      <div className="relative flex items-start justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <div
             className={`flex shrink-0 items-center justify-center rounded-full border-2 border-ink bg-sun ${
               compact ? 'h-9 w-9' : 'h-12 w-12'
             }`}
           >
-            <ShieldCheck
-              className={compact ? 'h-5 w-5 text-ink' : 'h-6 w-6 text-ink'}
-              strokeWidth={2}
-            />
+            <ShieldCheck className={compact ? 'h-5 w-5 text-ink' : 'h-6 w-6 text-ink'} strokeWidth={2} />
           </div>
           <div className="text-left">
             <span className="block font-mono text-[11px] font-bold text-muted uppercase">
               {cert.code} · {cert.year}
             </span>
             {!compact ? (
-              <span className="block text-xs font-bold text-forest uppercase">
-                Sertifikat Penghargaan
-              </span>
+              <span className="block text-xs font-bold text-forest uppercase">Sertifikat Penghargaan</span>
             ) : null}
           </div>
         </div>
       </div>
 
-      <div className="my-auto text-left">
+      <div className="relative my-auto text-left">
         <p
           className={`font-display leading-[1.02] tracking-[-0.01em] text-ink uppercase ${
             compact ? 'line-clamp-2 text-lg' : 'text-[clamp(1.6rem,3.6vw,2.6rem)]'
@@ -73,21 +127,183 @@ function CertificateCardVisual({
           {cert.title}
         </p>
         {!compact ? (
-          <p className="mt-2 font-mono text-xs font-bold text-forest sm:text-sm">
-            Diterbitkan oleh: {cert.issuer}
-          </p>
+          <p className="mt-2 font-mono text-xs font-bold text-forest sm:text-sm">Diterbitkan oleh: {cert.issuer}</p>
         ) : null}
       </div>
 
-      <div className="flex items-center justify-between border-t-2 border-ink/15 pt-2.5">
-        <span className="font-mono text-[11px] font-bold text-muted">
-          {SITE.fullName}
-        </span>
+      <div className="relative flex items-center justify-between border-t-2 border-ink/15 pt-2.5">
+        <span className="font-mono text-[11px] font-bold text-muted">{SITE.fullName}</span>
         <span className="rounded-full border-2 border-ink bg-paper px-2.5 py-0.5 font-mono text-[10px] font-bold text-ink uppercase">
           {cert.category}
         </span>
       </div>
     </div>
+  )
+}
+
+type Job = {
+  role: string; company: string; summary: string; period: string; tags: readonly string[]
+  /** Path logo resmi perusahaan. Kalau kosong, tampil inisial. */
+  logo?: string
+  url?: string
+  light?: boolean
+}
+
+const JOBS: Job[] = [
+  {
+    role: INTERNSHIP.role,
+    company: INTERNSHIP.company,
+    summary: INTERNSHIP.summary,
+    period: `${INTERNSHIP.year} – ${INTERNSHIP.duration}`,
+    tags: INTERNSHIP.stack,
+  },
+]
+
+function Twinkle({ x, y }: { x: number; y: number }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(.75)`}>
+      <path data-twinkle className="fill-primary" style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
+        d="M-5-17H5V-5H17V5H5V17H-5V5H-17V-5H-5Z" />
+    </g>
+  )
+}
+
+function StarTile({ x, y, rotate }: { x: number; y: number; rotate: number }) {
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${rotate})`}>
+      <rect x="-23" y="-23" width="54" height="56" rx="11" className="fill-forest stroke-ink" strokeWidth="3" />
+      <rect x="-28" y="-28" width="54" height="56" rx="11" className="fill-paper stroke-ink" strokeWidth="4" />
+      <path d="M-1-15 Q2-3 14 0 Q2 3-1 15 Q-4 3-16 0 Q-4-3-1-15Z" className="fill-ink" />
+    </g>
+  )
+}
+
+function ExperienceArt() {
+  return (
+    <svg aria-hidden="true" viewBox="45 95 555 465" className="mx-auto block h-auto w-full max-w-[560px]">
+      <ellipse cx="343" cy="523" rx="250" ry="34" className="fill-primary" opacity="0.3" />
+      <image href={duo} x="165" y="109" width="400" height="438" />
+
+      <g transform="translate(152 168) rotate(-12)">
+        <rect x="-90" y="-22" width="190" height="56" rx="12" className="fill-forest stroke-ink" strokeWidth="3" />
+        <rect x="-95" y="-28" width="190" height="56" rx="12" className="fill-paper stroke-ink" strokeWidth="4" />
+        <text y="8" textAnchor="middle" fontSize="23" fontWeight="800" textLength="158" lengthAdjust="spacingAndGlyphs"
+          className="fill-ink font-sans">MY EXPERIENCE</text>
+      </g>
+      <path d="M96 222 Q160 196 224 190 L112 226" fill="none" className="stroke-primary" strokeWidth="6"
+        strokeLinecap="round" strokeLinejoin="round" />
+
+      <g transform="translate(115 303) rotate(-14)">
+        <path d="M-57-42 H45 Q57-42 57-30 V30 Q57 42 45 42 H36 L48 60 L14 42 H-45 Q-57 42-57 30 V-30 Q-57-42-45-42Z"
+          className="fill-ink stroke-forest" strokeWidth="4" strokeLinejoin="round" />
+        <g fill="none" className="stroke-primary" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M-17-15 L-31 0 L-17 15 M7-20 L-7 20 M17-15 L31 0 L17 15" />
+        </g>
+      </g>
+      <StarTile x={97} y={463} rotate={8} />
+
+      <g className="stroke-sun" strokeWidth="11" strokeLinecap="round">
+        <path d="M494 154 L510 125 M505 165 L531 142 M510 176 L540 166" />
+      </g>
+      <Twinkle x={486} y={247} />
+      <Twinkle x={144} y={408} />
+    </svg>
+  )
+}
+
+function ExperienceTitle() {
+  const lines = [
+    { y: 250, size: 108, length: 530, text: 'PERJALANAN' },
+    { y: 343, size: 108, length: 522, text: 'KARIR SAYA' },
+  ]
+  return (
+    <svg aria-hidden="true" viewBox="595 125 565 260" className="mx-auto block h-auto w-full max-w-[600px]">
+      {lines.map((t) => (
+        <g key={t.text} transform={`translate(612 ${t.y}) rotate(-3.4)`} className="font-display">
+          <text fontSize={t.size} textLength={t.length} lengthAdjust="spacingAndGlyphs" className="fill-ink">
+            {t.text}
+          </text>
+          <g mask="url(#exp-fade)" opacity="0.7">
+            <g filter="url(#exp-dots)">
+              <text fontSize={t.size} textLength={t.length} lengthAdjust="spacingAndGlyphs" className="fill-primary">
+                {t.text}
+              </text>
+            </g>
+          </g>
+        </g>
+      ))}
+      <defs>
+        <filter id="exp-dots" x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
+          <feTurbulence type="fractalNoise" baseFrequency="0.5" numOctaves="1" seed="7" result="noise" />
+          <feColorMatrix in="noise" result="specks" type="matrix"
+            values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  18 0 0 0 -10" />
+          <feComposite in="SourceGraphic" in2="specks" operator="in" />
+        </filter>
+        <linearGradient id="exp-fade-g" gradientUnits="userSpaceOnUse" x1="0" y1="-60" x2="0" y2="0">
+          <stop offset="0" stopColor="black" />
+          <stop offset="1" stopColor="white" />
+        </linearGradient>
+        <mask id="exp-fade" maskUnits="userSpaceOnUse" x="-20" y="-150" width="600" height="200">
+          <rect x="-20" y="-150" width="600" height="200" fill="url(#exp-fade-g)" />
+        </mask>
+      </defs>
+      <path d="M680 362 C750 345 830 340 892 343 L735 372 C770 362 805 360 838 362" fill="none"
+        className="stroke-primary" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
+function JobCard({ job, tilt }: { job: Job; tilt: string }) {
+  const initials = job.company.replace(/^PT\s+/, '').split(' ').slice(0, 2).map((w) => w[0]).join('')
+  return (
+    <article className={`relative rounded-2xl border-[3px] border-ink bg-paper shadow-[8px_10px_0_#1f6b3a] ${tilt}`}>
+      <div className={`relative grid grid-cols-[auto_1fr_auto] items-center gap-3 rounded-t-[13px] border-b-[3px] border-ink px-4 py-3 ${
+        job.light ? 'bg-lime/60' : 'bg-forest'
+      }`}>
+        <Grain color={job.light ? GREEN : DARK} opacity={0.45} />
+        <div className="relative flex gap-2" aria-hidden="true">
+          <span className="h-4 w-4 rounded-full border-2 border-ink bg-coral" />
+          <span className="h-4 w-4 rounded-full border-2 border-ink bg-sun" />
+          <span className="h-4 w-4 rounded-full border-2 border-ink bg-primary" />
+        </div>
+        <span className="relative flex items-center justify-center gap-2 text-sm font-extrabold text-lime uppercase">
+          {!job.light && (<><Briefcase className="h-5 w-5" strokeWidth={2.4} /> Pengalaman</>)}
+        </span>
+        <span className="relative rounded-full border-2 border-ink bg-lime px-4 py-1 text-xs font-extrabold text-ink md:text-sm">
+          {job.period}
+        </span>
+      </div>
+
+      <div className="relative grid gap-4 p-5 sm:grid-cols-[150px_1fr] sm:gap-6 md:p-7">
+        <div className="flex h-24 w-24 items-center justify-center rounded-2xl border border-ink/10 bg-paper shadow-sm sm:h-36 sm:w-36">
+          {job.logo ? (
+            <img src={job.logo} alt={`Logo ${job.company}`} className="max-h-[80%] max-w-[80%] object-contain" />
+          ) : (
+            <span className="font-display text-4xl text-forest">{initials}</span>
+          )}
+        </div>
+        <div className="min-w-0 sm:border-l-2 sm:border-ink/30 sm:pl-6">
+          <div className="flex items-start justify-between gap-3">
+            <h3 className="text-xl font-extrabold text-ink md:text-2xl">{job.role}</h3>
+            {job.url && (
+              <a href={job.url} target="_blank" rel="noreferrer" aria-label={`Buka situs ${job.company}`}
+                className="rounded-lg border-2 border-ink p-1.5 text-ink">
+                <ExternalLink className="h-5 w-5" />
+              </a>
+            )}
+          </div>
+          <p className="mt-1 text-sm text-ink md:text-base">{job.company}</p>
+          <p className="mt-3 text-sm leading-relaxed text-muted md:text-base">{job.summary}</p>
+        </div>
+        <div className="flex flex-wrap gap-3 sm:col-span-2">
+          {job.tags.map((tag) => (
+            <span key={tag} className="rounded-full border-2 border-ink bg-paper px-4 py-1.5 text-xs font-bold text-ink md:text-sm">
+              {tag}
+            </span>
+          ))}
+        </div>
+      </div>
+    </article>
   )
 }
 
@@ -100,40 +316,49 @@ export function Experience() {
   const prevIdx = (certIndex - 1 + total) % total
   const nextIdx = (certIndex + 1) % total
 
+  useEffect(() => {
+    const scope = createScope({
+      root: sectionRef,
+      mediaQueries: { reduceMotion: '(prefers-reduced-motion: reduce)' },
+    }).add((self) => {
+      if (self?.matches.reduceMotion) return
+      animate('[data-twinkle]', {
+        scale: [0.7, 1.15],
+        rotate: [-8, 8],
+        duration: 1100,
+        delay: stagger(180),
+        ease: 'inOutSine',
+        loop: true,
+        alternate: true,
+      })
+    })
+    return () => {
+      scope.revert()
+    }
+  }, [sectionRef])
+
   return (
     <section
       id="pengalaman"
       ref={sectionRef}
       aria-labelledby="experience-heading"
-      className="overflow-x-clip border-b-2 border-ink bg-paper"
+      className="overflow-x-clip bg-canvas"
     >
-      {/* Top half: 1x Internship (2025, 6 bulan) + monkey shield mascot */}
-      <div className="mx-auto max-w-[1200px] px-6 py-20 md:py-28">
-        <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
-          <div data-reveal className="flex justify-center lg:col-span-5">
-            <MonkeyMascot
-              pose="shield"
-              className="h-64 w-64 sm:h-72 sm:w-72 lg:h-80 lg:w-80"
-              title="Maskot monyet memegang perisai centang hijau"
-            />
+      <div className="mx-auto max-w-[1100px] px-5 py-12 md:py-20">
+        <div className="grid items-center gap-8 lg:grid-cols-2">
+          {/* Di HP ilustrasi ada di bawah teks */}
+          <div data-reveal className="order-2 lg:order-none">
+            <ExperienceArt />
           </div>
 
-          <div data-reveal className="min-w-0 lg:col-span-7">
-            <h2
-              id="experience-heading"
-              className="font-display text-[clamp(2.5rem,5.8vw,4.4rem)] leading-[0.95] tracking-[-0.015em] text-ink uppercase"
-            >
-              {SITE.experience.headingTop}{' '}
-              <span className="inline-block -rotate-1 rounded-[8px] border-2 border-ink bg-lime px-3 py-0.5 text-[0.76em]">
-                {SITE.experience.headingBottom}
-              </span>
-            </h2>
-
-            <p className="mt-5 max-w-[60ch] text-base leading-[1.6] text-muted">
-              {SITE.experience.intro}
+          <div data-reveal className="text-center lg:text-left">
+            <h2 id="experience-heading" className="sr-only">Perjalanan karir saya</h2>
+            <ExperienceTitle />
+            <p className="mx-auto mt-3 max-w-[44ch] text-base leading-relaxed text-muted md:text-lg lg:mx-0">
+              Dari belajar, membangun, hingga berkolaborasi, berikut adalah beberapa pengalaman yang membentuk
+              perjalanan saya hingga sekarang.
             </p>
-
-            <div className="mt-6 flex flex-wrap items-center gap-3">
+            <div className="mt-7 flex flex-wrap items-center justify-center gap-3 lg:justify-start">
               <Button href="#kontak" variant="alt">
                 <FileText className="h-4 w-4" strokeWidth={2.2} />
                 {SITE.experience.ctaPrimary}
@@ -145,78 +370,35 @@ export function Experience() {
           </div>
         </div>
 
-        {/* Single internship highlight card */}
-        <div className="mx-auto mt-12 max-w-4xl">
-          <Card data-reveal tone="forest" shadow="panel">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="inline-flex items-center gap-2">
-                <Briefcase className="h-5 w-5 text-lime" strokeWidth={2} />
-                <span className="font-mono text-xs font-medium text-lime uppercase">
-                  Pengalaman Magang
-                </span>
-              </div>
-              <Tag variant="lime">
-                {INTERNSHIP.year} · {INTERNSHIP.duration}
-              </Tag>
+        <div className="relative mx-auto mt-10 flex max-w-[920px] flex-col gap-6">
+          <Sparks className="-top-8 -left-4 -rotate-90 stroke-primary md:-left-14" />
+          <Plus className="top-1/3 -left-3 md:-left-12" />
+          <Plus className="top-1/2 -right-3 md:-right-12" />
+          {JOBS.map((job, i) => (
+            <div data-reveal key={job.company}>
+              <JobCard job={job} tilt={i % 2 ? 'rotate-[0.8deg]' : '-rotate-[1.2deg]'} />
             </div>
-
-            <h3 className="mt-4 font-sans text-2xl font-bold text-on-dark">
-              {INTERNSHIP.role}
-            </h3>
-            <p className="mt-1 font-mono text-sm text-teal">
-              {INTERNSHIP.company} · {INTERNSHIP.location}
-            </p>
-
-            <p className="mt-4  text-sm leading-[1.65] text-on-dark/85 md:text-[15px]">
-              {INTERNSHIP.summary}
-            </p>
-
-            <ul className="mt-4 flex flex-col gap-2 text-sm text-on-dark/85">
-              {INTERNSHIP.highlights.map((item) => (
-                <li key={item} className="flex items-start gap-2.5">
-                  <span
-                    aria-hidden="true"
-                    className="mt-2 h-2 w-2 shrink-0 rounded-full bg-primary"
-                  />
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
-
-            <div className="mt-5 flex flex-wrap gap-2 border-t border-on-dark/20 pt-4">
-              {INTERNSHIP.stack.map((tech) => (
-                <span
-                  key={tech}
-                  className="rounded-full border border-on-dark/30 bg-ink/50 px-3 py-1 font-mono text-xs text-on-dark"
-                >
-                  {tech}
-                </span>
-              ))}
-            </div>
-          </Card>
+          ))}
         </div>
       </div>
 
-      {/* Certificates Carousel (matching the project Carousel layout) */}
+      {/* Sertifikat: desain tetap, ditambah bintik */}
       <div
         id="sertifikat"
-        className="scroll-mt-16 overflow-x-clip border-t-2 border-ink bg-canvas py-16 md:py-24"
+        className="relative scroll-mt-16 overflow-x-clip bg-canvas py-16 md:py-24"
       >
-        <div className="mx-auto max-w-[1200px] px-6 text-center">
-          <div className="inline-flex items-center gap-2 text-xs font-bold tracking-widest text-muted uppercase">
-            <Award className="h-4 w-4 text-ink" strokeWidth={2} />
-            <span>{SITE.experience.certsHeading}</span>
-          </div>
-          <p className="mx-auto mt-2 max-w-[56ch] text-sm text-muted">
-            {SITE.experience.certsNote}
-          </p>
+
+        <div className="relative mx-auto max-w-[1200px] px-6 text-center">
+          <h2 className="font-display text-[clamp(2.5rem,6.5vw,4.5rem)] leading-none text-ink uppercase">
+            <span className="inline-block -rotate-2">
+              <GrainText>Sertifikat &amp; Pencapaian</GrainText>
+            </span>
+          </h2>
+          <p className="mx-auto mt-2 max-w-[56ch] text-sm text-muted">{SITE.experience.certsNote}</p>
         </div>
 
         {/* Giant scrolling background marquee words */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none mt-8 overflow-hidden select-none"
-        >
+        <div aria-hidden="true" className="pointer-events-none relative mt-8 overflow-hidden select-none">
           <div className="flex w-max animate-marquee-slow items-center gap-12">
             {[
               ...SITE.experience.certsMarquee,
@@ -243,9 +425,12 @@ export function Experience() {
               type="button"
               onClick={() => setCertIndex(prevIdx)}
               aria-label={`Lihat sertifikat sebelumnya: ${CERTIFICATES[prevIdx].title}`}
-              className="hidden w-[220px] shrink-0 -rotate-3 cursor-pointer overflow-hidden rounded-lg border-2 border-ink bg-forest p-2 opacity-75 shadow-card transition-[transform,opacity] duration-200 hover:opacity-100 lg:block"
+              className="relative hidden w-[220px] shrink-0 -rotate-3 cursor-pointer overflow-hidden rounded-lg border-2 border-ink bg-forest p-2 opacity-75 shadow-card transition-[transform,opacity] duration-200 hover:opacity-100 lg:block"
             >
-              <CertificateCardVisual cert={CERTIFICATES[prevIdx]} compact />
+              <Grain color={DARK} opacity={0.4} />
+              <span className="relative block">
+                <CertificateCardVisual cert={CERTIFICATES[prevIdx]} compact />
+              </span>
             </button>
 
             {/* Prev button */}
@@ -259,8 +444,9 @@ export function Experience() {
             </button>
 
             {/* Active certificate frame */}
-            <div className="w-full max-w-[660px] overflow-hidden rounded-lg border-2 border-ink bg-forest p-2.5 shadow-panel md:p-3">
-              <div className="mb-2 flex items-center justify-between px-1.5">
+            <div className="relative w-full max-w-[660px] overflow-hidden rounded-lg border-2 border-ink bg-forest p-2.5 shadow-panel md:p-3">
+              <Grain color={DARK} opacity={0.45} />
+              <div className="relative mb-2 flex items-center justify-between px-1.5">
                 <div className="flex items-center gap-1.5" aria-hidden="true">
                   <span className="h-2.5 w-2.5 rounded-full border border-ink bg-coral" />
                   <span className="h-2.5 w-2.5 rounded-full border border-ink bg-sun" />
@@ -270,7 +456,9 @@ export function Experience() {
                   {activeCert.code} · {activeCert.year}
                 </span>
               </div>
-              <CertificateCardVisual cert={activeCert} />
+              <div className="relative">
+                <CertificateCardVisual cert={activeCert} />
+              </div>
             </div>
 
             {/* Next button */}
@@ -288,9 +476,12 @@ export function Experience() {
               type="button"
               onClick={() => setCertIndex(nextIdx)}
               aria-label={`Lihat sertifikat berikutnya: ${CERTIFICATES[nextIdx].title}`}
-              className="hidden w-[220px] shrink-0 rotate-3 cursor-pointer overflow-hidden rounded-lg border-2 border-ink bg-forest p-2 opacity-75 shadow-card transition-[transform,opacity] duration-200 hover:opacity-100 lg:block"
+              className="relative hidden w-[220px] shrink-0 rotate-3 cursor-pointer overflow-hidden rounded-lg border-2 border-ink bg-forest p-2 opacity-75 shadow-card transition-[transform,opacity] duration-200 hover:opacity-100 lg:block"
             >
-              <CertificateCardVisual cert={CERTIFICATES[nextIdx]} compact />
+              <Grain color={DARK} opacity={0.4} />
+              <span className="relative block">
+                <CertificateCardVisual cert={CERTIFICATES[nextIdx]} compact />
+              </span>
             </button>
           </div>
 
@@ -298,19 +489,11 @@ export function Experience() {
           <div className="mx-auto mt-8 flex max-w-2xl flex-col items-center gap-3 text-center">
             <div className="flex flex-wrap items-center justify-center gap-2">
               <Tag variant={activeCert.badgeColor}>{activeCert.category}</Tag>
-              <h3 className="font-sans text-lg font-bold text-ink md:text-xl">
-                {activeCert.title}
-              </h3>
+              <h3 className="font-sans text-lg font-bold text-ink md:text-xl">{activeCert.title}</h3>
             </div>
-            <p className="max-w-[54ch] text-sm text-muted md:text-base">
-              {activeCert.description}
-            </p>
+            <p className="max-w-[54ch] text-sm text-muted md:text-base">{activeCert.description}</p>
 
-            <div
-              className="mt-2 flex items-center gap-2.5"
-              role="tablist"
-              aria-label="Pilih slide sertifikat"
-            >
+            <div className="mt-2 flex items-center gap-2.5" role="tablist" aria-label="Pilih slide sertifikat">
               {CERTIFICATES.map((cert, idx) => (
                 <button
                   key={cert.id}
@@ -320,9 +503,7 @@ export function Experience() {
                   aria-label={`Tampilkan ${cert.title}`}
                   onClick={() => setCertIndex(idx)}
                   className={`h-3 cursor-pointer rounded-full border-2 border-ink transition-[width,background-color] duration-200 ${
-                    idx === certIndex
-                      ? 'w-8 bg-primary'
-                      : 'w-3 bg-paper hover:bg-lime'
+                    idx === certIndex ? 'w-8 bg-primary' : 'w-3 bg-paper hover:bg-lime'
                   }`}
                 />
               ))}

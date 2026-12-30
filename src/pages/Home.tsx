@@ -31,7 +31,7 @@ export function Home({ onNavigateNotFound }: HomeProps) {
         <Features />
         {/* <StackWheel /> */}
         <Contact />
-        {/* <Experience /> */}
+        <Experience />
         <Closer />
       </main>
       <Footer onNavigateNotFound={onNavigateNotFound} />

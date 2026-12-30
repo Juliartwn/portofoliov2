@@ -82,7 +82,7 @@ await sapa({
     certsMarquee: ['SERTIFIKAT.', 'PELATIHAN.', 'BUKTI.'],
     certsHeading: 'SERTIFIKAT & PENCAPAIAN',
     certsNote:
-      'Geser carousel untuk melihat daftar sertifikat. Ganti kartu placeholder ini dengan gambar sertifikat asli kamu di src/data/experience.ts.',
+      'Geser carousel untuk melihat daftar sertifikat. Semua sertifikat ini saya dapatkan dari pelatihan online maupun offline, baik gratis maupun berbayar.',
   },
   closer: {
     giantText: 'REKRUT SAYA',
