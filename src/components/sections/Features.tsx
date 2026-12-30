@@ -43,7 +43,7 @@ function Card({ x, y, w, h, rotate, fill, ids, children }: {
 function Headline({ ids, mobile = false }: { ids: Ids; mobile?: boolean }) {
   const title = { fontSize: 175, textLength: 925, lengthAdjust: 'spacingAndGlyphs' } as const
   return (
-    <svg aria-hidden="true" viewBox={mobile ? '225 62 1085 325' : '30 62 1485 445'}
+    <svg aria-hidden="true" viewBox={mobile ? '225 50 1085 400' : '30 50 1485 445'}
       className={mobile ? 'block h-auto w-full md:hidden' : 'hidden h-auto w-full md:block'}>
       <g transform="translate(308 330) rotate(-4.6)" className="font-display">
         <text {...title} className="fill-ink">{SITE.features.headingTop}</text>
@@ -55,14 +55,14 @@ function Headline({ ids, mobile = false }: { ids: Ids; mobile?: boolean }) {
       </g>
 
       <g transform="translate(814 319) rotate(-3.4)">
-        <rect x="-309" y="-37" width="618" height="76" rx="16" className="fill-lime stroke-ink" strokeWidth="6" />
-        <text y="24" textAnchor="middle" fontSize="66" textLength="546" lengthAdjust="spacingAndGlyphs"
+        <rect x="-309" y="-30" width="618" height="76" rx="16" className="fill-lime stroke-ink" strokeWidth="6" />
+        <text y="36" textAnchor="middle" fontSize="66" textLength="546" lengthAdjust="spacingAndGlyphs"
           className="fill-ink font-display">
           {SITE.features.headingSub}
         </text>
       </g>
 
-      <image href={waveArt} x="238" y="73" width="240" height="184" />
+      <image href={waveArt} x="230" y="50" width="240" height="184" />
 
       <g fill="none" className="stroke-primary" strokeWidth="10" strokeLinecap="round">
         <path d="M486 122 L498 104 M495 137 L518 123 M498 152 L521 150" />
@@ -174,7 +174,7 @@ export function Features() {
           </h2>
           <Headline ids={ids} />
           <Headline ids={ids} mobile />
-          <p className="mx-auto mt-3 max-w-[52ch] md:-mt-10 text-lg leading-relaxed text-muted">{SITE.features.intro}</p>
+          <p className="mx-auto mt-3 max-w-[60ch] md:-mt-10 text-lg leading-relaxed text-muted">{SITE.features.intro}</p>
         </div>
 
         <div className="mt-10 flex flex-col gap-20 md:mt-14 md:gap-24">
