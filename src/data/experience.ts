@@ -1,8 +1,8 @@
-import sertificateMagang from '../assets/Sertifikat/Sertifikat Magang.png'
-import sertificateSololearnCPP from '../assets/Sertifikat/Sertifikat Sololearn C++.jpg'
-import sertificateSololearnPython from '../assets/Sertifikat/Sertifikat Sololearn Phyton.jpg'
-import sertificateMySkillUIIntro from '../assets/Sertifikat/Sertifikat UI Design Introduction.jpg'
-import sertificateMySkillUIElement from '../assets/Sertifikat/Sertifikat UI Element.jpg'
+import sertificateMagang from '../assets/sertifikat/Sertifikat Magang.png'
+import sertificateSololearnCPP from '../assets/sertifikat/Sertifikat Sololearn C++.jpg'
+import sertificateSololearnPython from '../assets/sertifikat/Sertifikat Sololearn Phyton.jpg'
+import sertificateMySkillUIIntro from '../assets/sertifikat/Sertifikat UI Design Introduction.jpg'
+import sertificateMySkillUIElement from '../assets/sertifikat/Sertifikat UI Element.jpg'
 
 export interface InternshipItem {
   role: string
