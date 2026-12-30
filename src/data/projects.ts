@@ -1,7 +1,7 @@
 import previewGreenGarden from '../assets/Project/GreenGarden/GreenGarden_1.png'
 import previewEasyKost from '../assets/Project/EasyKost/EasyKost.png'
 import previewStudeeApp from '../assets/Project/StudeeApp/StudeeApp.png'
-import previewSvaranusa from '../assets/Project/Svaranusa/Svaranusa.png'
+import previewSvaranusa from '../assets/Project/SvaraNusa/SvaraNusa.png'
 import previewCorly from '../assets/Project/Corly/Corly.png'
 
 export type ProjectCategory = 'Website' | 'UI/UX Design' | 'Aplikasi'
