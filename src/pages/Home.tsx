@@ -1,5 +1,4 @@
 import { About } from '../components/sections/About'
-import { Carousel } from '../components/sections/Carousel'
 import { Closer } from '../components/sections/Closer'
 import { Contact } from '../components/sections/Contact'
 import { Experience } from '../components/sections/Experience'
@@ -8,7 +7,6 @@ import { Footer } from '../components/sections/Footer'
 import { Hero } from '../components/sections/Hero'
 import { LogoWall } from '../components/sections/LogoWall'
 import { Nav } from '../components/sections/Nav'
-import { StackWheel } from '../components/sections/StackWheel'
 
 interface HomeProps {
   onNavigateNotFound: () => void
