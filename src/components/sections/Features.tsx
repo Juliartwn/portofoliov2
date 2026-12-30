@@ -1,5 +1,5 @@
 import { useEffect, useId, type ReactNode } from 'react'
-import { animate, createScope, stagger } from 'animejs'
+import { animate, createScope, onScroll, stagger } from 'animejs'
 import { ArrowUpRight, Code2 } from 'lucide-react'
 import { PROJECTS } from '../../data/projects'
 import { SITE } from '../../data/site'
@@ -46,25 +46,29 @@ function Headline({ ids, mobile = false }: { ids: Ids; mobile?: boolean }) {
     <svg aria-hidden="true" viewBox={mobile ? '225 50 1085 400' : '30 50 1485 445'}
       className={mobile ? 'block h-auto w-full md:hidden' : 'hidden h-auto w-full md:block'}>
       <g transform="translate(308 330) rotate(-4.6)" className="font-display">
-        <text {...title} className="fill-ink">{SITE.features.headingTop}</text>
-        <g mask={`url(#${ids.titleMask})`} opacity="0.7">
-          <g filter={`url(#${ids.dots})`}>
-            <text {...title} className="fill-primary">{SITE.features.headingTop}</text>
+        <g data-feat-title style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+          <text {...title} className="fill-ink">{SITE.features.headingTop}</text>
+          <g mask={`url(#${ids.titleMask})`} opacity="0.7" pointerEvents="none" className="select-none" aria-hidden="true">
+            <g filter={`url(#${ids.dots})`}>
+              <text {...title} className="fill-primary">{SITE.features.headingTop}</text>
+            </g>
           </g>
         </g>
       </g>
 
       <g transform="translate(814 319) rotate(-3.4)">
-        <rect x="-309" y="-30" width="618" height="76" rx="16" className="fill-lime stroke-ink" strokeWidth="6" />
-        <text y="36" textAnchor="middle" fontSize="66" textLength="546" lengthAdjust="spacingAndGlyphs"
-          className="fill-ink font-display">
-          {SITE.features.headingSub}
-        </text>
+        <g data-feat-sub style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+          <rect x="-309" y="-30" width="618" height="76" rx="16" className="fill-lime stroke-ink" strokeWidth="6" />
+          <text y="36" textAnchor="middle" fontSize="66" textLength="546" lengthAdjust="spacingAndGlyphs"
+            className="fill-ink font-display">
+            {SITE.features.headingSub}
+          </text>
+        </g>
       </g>
 
-      <image href={waveArt} x="230" y="50" width="240" height="184" />
+      <image href={waveArt} x="230" y="50" width="240" height="184" pointerEvents="none" />
 
-      <g fill="none" className="stroke-primary" strokeWidth="10" strokeLinecap="round">
+      <g pointerEvents="none" fill="none" className="stroke-primary" strokeWidth="10" strokeLinecap="round">
         <path d="M486 122 L498 104 M495 137 L518 123 M498 152 L521 150" />
         <path d="M1253 190 L1274 171 M1259 208 L1289 199 M1261 223 L1288 228" />
         <path d="M1152 275 L1198 272 M1162 291 L1188 289" />
@@ -74,26 +78,34 @@ function Headline({ ids, mobile = false }: { ids: Ids; mobile?: boolean }) {
 
       {!mobile && (
         <g>
-          <Card ids={ids} x={120} y={188} w={175} h={54} rotate={-15} fill="fill-paper">
-            <path d="M-68-12 h12 l5 5 h13 v19 h-30z" className="fill-primary stroke-ink" strokeWidth="4" strokeLinejoin="round" />
-            <text x="22" y="6" textAnchor="middle" fontSize="18" fontWeight="800" className="fill-ink font-sans">PROJECTS</text>
-          </Card>
-          <Card ids={ids} x={142} y={350} w={112} h={88} rotate={-21} fill="fill-ink">
-            <g fill="none" className="stroke-primary" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M-19-11 L-33 4 L-19 19 M7-16 L-7 24 M19-11 L33 4 L19 19" />
-            </g>
-          </Card>
-          <Card ids={ids} x={1412} y={240} w={142} h={114} rotate={15} fill="fill-ink">
-            <path d="M-48 34 L-14-20 L6 10 L18-4 L46 34Z" className="fill-primary" />
-            <circle cx="22" cy="-18" r="9" className="fill-primary" />
-          </Card>
-          <Card ids={ids} x={1366} y={390} w={128} h={102} rotate={14} fill="fill-paper">
-            <g textAnchor="middle" fontSize="23" fontWeight="800" className="fill-ink font-sans">
-              <text y="-18">BUILD</text>
-              <text y="9">EXPLORE</text>
-              <text y="36">LEARN</text>
-            </g>
-          </Card>
+          <g data-feat-sticker-l style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+            <Card ids={ids} x={120} y={188} w={175} h={54} rotate={-15} fill="fill-paper">
+              <path d="M-68-12 h12 l5 5 h13 v19 h-30z" className="fill-primary stroke-ink" strokeWidth="4" strokeLinejoin="round" />
+              <text x="22" y="6" textAnchor="middle" fontSize="18" fontWeight="800" className="fill-ink font-sans">PROJECTS</text>
+            </Card>
+          </g>
+          <g data-feat-sticker-l style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+            <Card ids={ids} x={142} y={350} w={112} h={88} rotate={-21} fill="fill-ink">
+              <g fill="none" className="stroke-primary" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M-19-11 L-33 4 L-19 19 M7-16 L-7 24 M19-11 L33 4 L19 19" />
+              </g>
+            </Card>
+          </g>
+          <g data-feat-sticker-r style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+            <Card ids={ids} x={1412} y={240} w={142} h={114} rotate={15} fill="fill-ink">
+              <path d="M-48 34 L-14-20 L6 10 L18-4 L46 34Z" className="fill-primary" />
+              <circle cx="22" cy="-18" r="9" className="fill-primary" />
+            </Card>
+          </g>
+          <g data-feat-sticker-r style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+            <Card ids={ids} x={1366} y={390} w={128} h={102} rotate={14} fill="fill-paper">
+              <g textAnchor="middle" fontSize="23" fontWeight="800" className="fill-ink font-sans">
+                <text y="-18">BUILD</text>
+                <text y="9">EXPLORE</text>
+                <text y="36">LEARN</text>
+              </g>
+            </Card>
+          </g>
           <path d="M1404 440 L1446 466 L1426 470 L1437 489 L1423 496 L1413 476 L1400 488Z"
             className="fill-paper stroke-ink" strokeWidth="5" strokeLinejoin="round" />
           <Twinkle x={178} y={232} />
@@ -127,6 +139,85 @@ export function Features() {
         ease: 'inOutSine',
         loop: true,
         alternate: true,
+      })
+
+      const el = sectionRef.current
+      if (!el) return
+
+      const headingEl = el.querySelector<HTMLElement>('[data-feat-heading]')
+      if (headingEl) {
+        const headingScroll = () =>
+          onScroll({
+            target: headingEl,
+            enter: 'bottom top',
+            leave: 'top bottom',
+            sync: 0.25,
+          })
+
+        animate('[data-feat-title]', {
+          rotate: [3, -2],
+          translateY: [22, -16],
+          ease: 'linear',
+          autoplay: headingScroll(),
+        })
+
+        animate('[data-feat-sub]', {
+          translateX: [-24, 20],
+          rotate: [-2, 2],
+          ease: 'linear',
+          autoplay: headingScroll(),
+        })
+
+        animate('[data-feat-sticker-l]', {
+          translateY: [38, -42],
+          translateX: [-16, 10],
+          rotate: [-8, 6],
+          ease: 'linear',
+          autoplay: headingScroll(),
+        })
+
+        animate('[data-feat-sticker-r]', {
+          translateY: [48, -36],
+          translateX: [16, -10],
+          rotate: [8, -6],
+          ease: 'linear',
+          autoplay: headingScroll(),
+        })
+      }
+
+      const projectCards = el.querySelectorAll<HTMLElement>('[data-project-row]')
+      projectCards.forEach((row, idx) => {
+        const dir = idx % 2 === 0 ? -1 : 1
+        const mascot = row.querySelector<HTMLElement>('[data-project-monkey]')
+        const frame = row.querySelector<HTMLElement>('[data-project-frame]')
+
+        if (mascot) {
+          animate(mascot, {
+            translateY: [34, -26],
+            rotate: [dir * -6, dir * 5],
+            ease: 'linear',
+            autoplay: onScroll({
+              target: row,
+              enter: 'bottom top',
+              leave: 'top bottom',
+              sync: 0.25,
+            }),
+          })
+        }
+
+        if (frame) {
+          animate(frame, {
+            translateY: [28, -14],
+            rotate: [dir * 1.4, dir * -1.2],
+            ease: 'linear',
+            autoplay: onScroll({
+              target: row,
+              enter: 'bottom top',
+              leave: 'center center',
+              sync: 0.25,
+            }),
+          })
+        }
       })
     })
     return () => {
@@ -168,7 +259,7 @@ export function Features() {
       </svg>
 
       <div className="relative mx-auto max-w-[1280px] px-4 sm:px-6">
-        <div data-reveal className="text-center">
+        <div data-reveal data-feat-heading className="text-center">
           <h2 id="features-heading" className="sr-only">
             {SITE.features.headingTop} {SITE.features.headingSub}
           </h2>
@@ -183,12 +274,13 @@ export function Features() {
             const pose = PROJECT_POSES[idx % PROJECT_POSES.length]
 
             return (
-              <article key={project.id} data-reveal className="grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
+              <article key={project.id} data-reveal data-project-row className="grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
                 <div className={`relative min-w-0 lg:col-span-7 ${reversed ? 'lg:order-2' : 'lg:order-1'}`}>
                   {/* Bayangan lantai */}
                   <div aria-hidden="true" className="absolute -inset-x-6 -bottom-6 h-16 rounded-[50%] bg-lime opacity-40" />
 
                   <div
+                    data-project-monkey
                     className={`pointer-events-none absolute -bottom-10 z-20 hidden sm:block ${
                       reversed ? '-right-7' : '-left-7'
                     }`}
@@ -197,9 +289,10 @@ export function Features() {
                       title={`Maskot monyet menemani ${project.title}`} />
                   </div>
 
-                  <div
-                    className={`relative rounded-2xl border-[3px] border-ink bg-forest p-3 shadow-[8px_10px_0_#0f1f19] transition-transform duration-200 hover:rotate-0 md:p-4 ${project.tiltClass}`}
-                  >
+                  <div data-project-frame>
+                    <div
+                      className={`relative rounded-2xl border-[3px] border-ink bg-forest p-3 shadow-[8px_10px_0_#0f1f19] transition-transform duration-200 hover:rotate-0 md:p-4 ${project.tiltClass}`}
+                    >
                     <svg aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full">
                       <g mask={`url(#${fade})`} opacity="0.55">
                         <rect width="100%" height="100%" rx="13" className="fill-primary" filter={`url(#${dots})`} />
@@ -221,6 +314,7 @@ export function Features() {
                       <img src={project.image} alt={project.imageAlt} loading="lazy"
                         className="aspect-[16/9.6] w-full object-cover" />
                     </div>
+                  </div>
                   </div>
                 </div>
 

@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react'
-import { animate, createScope, stagger } from 'animejs'
+import { animate, createScope, onScroll, stagger } from 'animejs'
 import duo from '../../assets/about-duo.webp'
 import { ABOUT } from '../../data/about'
 
@@ -51,6 +51,50 @@ export function About() {
         ease: 'inOutSine',
         loop: true,
         alternate: true,
+      })
+
+      const el = root.current
+      if (!el) return
+
+      const scrollOpt = () =>
+        onScroll({
+          target: el,
+          enter: 'bottom top',
+          leave: 'top bottom',
+          sync: 0.25,
+        })
+
+      animate('[data-about-art]', {
+        translateY: [34, -22],
+        ease: 'linear',
+        autoplay: scrollOpt(),
+      })
+
+      animate('[data-about-badge-l]', {
+        translateY: [38, -42],
+        rotate: [-8, 6],
+        ease: 'linear',
+        autoplay: scrollOpt(),
+      })
+
+      animate('[data-about-badge-r]', {
+        translateY: [48, -36],
+        rotate: [6, -6],
+        ease: 'linear',
+        autoplay: scrollOpt(),
+      })
+
+      animate('[data-about-title]', {
+        translateY: [28, -16],
+        rotate: [2, -2],
+        ease: 'linear',
+        autoplay: scrollOpt(),
+      })
+
+      animate('[data-about-copy]', {
+        translateY: [32, -8],
+        ease: 'linear',
+        autoplay: scrollOpt(),
       })
     })
     return () => {
@@ -114,44 +158,52 @@ export function About() {
 
           {/* Badge code */}
           <g transform="translate(1040 325) rotate(-13)">
-            <rect x="-55" y="-33" width="122" height="80" rx="14" className="fill-forest" />
-            <rect x="-61" y="-40" width="122" height="80" rx="14" className="fill-ink" />
-            <Grain ids={grain}>
-              <rect x="-61" y="-40" width="122" height="80" rx="14" className="fill-primary" />
-            </Grain>
-            <g className="fill-none stroke-primary" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M-16-15 L-31 0 L-16 15" />
-              <path d="M7-19 L-7 19" />
-              <path d="M16-15 L31 0 L16 15" />
+            <g data-about-badge-l style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+              <rect x="-55" y="-33" width="122" height="80" rx="14" className="fill-forest" />
+              <rect x="-61" y="-40" width="122" height="80" rx="14" className="fill-ink" />
+              <Grain ids={grain}>
+                <rect x="-61" y="-40" width="122" height="80" rx="14" className="fill-primary" />
+              </Grain>
+              <g className="fill-none stroke-primary" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M-16-15 L-31 0 L-16 15" />
+                <path d="M7-19 L-7 19" />
+                <path d="M16-15 L31 0 L16 15" />
+              </g>
             </g>
           </g>
 
           {/* Lapisan depan: foto + monyet, lalu bercak tipis di bagian bawahnya */}
-          <image href={duo} x="990" y="170" width="710" height="550" />
+          <g data-about-art style={{ transformBox: 'fill-box', transformOrigin: 'center bottom' }}>
+            <image href={duo} x="990" y="170" width="710" height="550" pointerEvents="none" />
+          </g>
 
           {/* Stiker ajakan */}
           <g transform="translate(1650 251) rotate(-8)">
-            <rect x="-76" y="-31" width="166" height="76" rx="14" className="fill-ink" />
-            <rect x="-83" y="-38" width="166" height="76" rx="14" className="fill-paper stroke-ink" strokeWidth="5" />
-            <Grain ids={grain} opacity={0.2}>
-              <rect x="-83" y="-38" width="166" height="76" rx="14" className="fill-forest" />
-            </Grain>
-            <g textAnchor="middle" fontSize="15.5" fontWeight="800" className="fill-ink font-sans">
-              <text y="-6">LET’S BUILD</text>
-              <text y="19">SOMETHING COOL!</text>
+            <g data-about-badge-r style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+              <rect x="-76" y="-31" width="166" height="76" rx="14" className="fill-ink" />
+              <rect x="-83" y="-38" width="166" height="76" rx="14" className="fill-paper stroke-ink" strokeWidth="5" />
+              <Grain ids={grain} opacity={0.2}>
+                <rect x="-83" y="-38" width="166" height="76" rx="14" className="fill-forest" />
+              </Grain>
+              <g textAnchor="middle" fontSize="15.5" fontWeight="800" className="fill-ink font-sans">
+                <text y="-6">LET’S BUILD</text>
+                <text y="19">SOMETHING COOL!</text>
+              </g>
+              <path d="M-62 52 L48 44 L-8 58 L30 56" fill="none" className="stroke-primary" strokeWidth="7"
+                strokeLinecap="round" strokeLinejoin="round" />
             </g>
-            <path d="M-62 52 L48 44 L-8 58 L30 56" fill="none" className="stroke-primary" strokeWidth="7"
-              strokeLinecap="round" strokeLinejoin="round" />
           </g>
 
           {/* Stiker bintang */}
           <g transform="translate(1717 660) rotate(12)">
-            <rect x="-28" y="-27" width="68" height="68" rx="13" className="fill-forest" />
-            <rect x="-34" y="-34" width="68" height="68" rx="13" className="fill-paper stroke-ink" strokeWidth="5" />
-            <Grain ids={grain} opacity={0.25}>
-              <rect x="-34" y="-34" width="68" height="68" rx="13" className="fill-forest" />
-            </Grain>
-            <path d="M0-20 Q4-4 20 0 Q4 4 0 20 Q-4 4-20 0 Q-4-4 0-20Z" className="fill-ink" />
+            <g data-about-badge-r style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+              <rect x="-28" y="-27" width="68" height="68" rx="13" className="fill-forest" />
+              <rect x="-34" y="-34" width="68" height="68" rx="13" className="fill-paper stroke-ink" strokeWidth="5" />
+              <Grain ids={grain} opacity={0.25}>
+                <rect x="-34" y="-34" width="68" height="68" rx="13" className="fill-forest" />
+              </Grain>
+              <path d="M0-20 Q4-4 20 0 Q4 4 0 20 Q-4 4-20 0 Q-4-4 0-20Z" className="fill-ink" />
+            </g>
           </g>
 
           <g className="stroke-sun" strokeWidth="13" strokeLinecap="round">
@@ -182,14 +234,16 @@ export function About() {
               { transform: 'translate(902 566) rotate(-2)', size: 150, length: 496, text: ABOUT.title[1] },
             ].map((t) => (
               <g key={t.transform} transform={t.transform}>
-                <text fontSize={t.size} textLength={t.length} lengthAdjust="spacingAndGlyphs" className="fill-ink font-display">
-                  {t.text}
-                </text>
-                <g mask={`url(#${grain.title})`} opacity="0.7">
-                  <g filter={`url(#${grain.dots})`}>
-                    <text fontSize={t.size} textLength={t.length} lengthAdjust="spacingAndGlyphs" className="fill-primary font-display">
-                      {t.text}
-                    </text>
+                <g data-about-title style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+                  <text fontSize={t.size} textLength={t.length} lengthAdjust="spacingAndGlyphs" className="fill-ink font-display">
+                    {t.text}
+                  </text>
+                  <g mask={`url(#${grain.title})`} opacity="0.7" pointerEvents="none" className="select-none" aria-hidden="true">
+                    <g filter={`url(#${grain.dots})`}>
+                      <text fontSize={t.size} textLength={t.length} lengthAdjust="spacingAndGlyphs" className="fill-primary font-display">
+                        {t.text}
+                      </text>
+                    </g>
                   </g>
                 </g>
               </g>
@@ -214,14 +268,16 @@ export function About() {
               { transform: 'translate(268 1208) rotate(-2.5)', size: 178, length: 514, text: ABOUT.title[1] },
             ].map((t) => (
               <g key={t.transform} transform={t.transform}>
-                <text fontSize={t.size} textLength={t.length} lengthAdjust="spacingAndGlyphs" className="fill-ink font-display">
-                  {t.text}
-                </text>
-                <g mask={`url(#${grain.title})`} opacity="0.7">
-                  <g filter={`url(#${grain.dots})`}>
-                    <text fontSize={t.size} textLength={t.length} lengthAdjust="spacingAndGlyphs" className="fill-primary font-display">
-                      {t.text}
-                    </text>
+                <g data-about-title style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+                  <text fontSize={t.size} textLength={t.length} lengthAdjust="spacingAndGlyphs" className="fill-ink font-display">
+                    {t.text}
+                  </text>
+                  <g mask={`url(#${grain.title})`} opacity="0.7" pointerEvents="none" className="select-none" aria-hidden="true">
+                    <g filter={`url(#${grain.dots})`}>
+                      <text fontSize={t.size} textLength={t.length} lengthAdjust="spacingAndGlyphs" className="fill-primary font-display">
+                        {t.text}
+                      </text>
+                    </g>
                   </g>
                 </g>
               </g>
@@ -233,7 +289,7 @@ export function About() {
             </g>
           </svg>
 
-          <p className="mx-auto mt-4 max-w-[34ch] text-center md:mx-0 md:text-left text-lg leading-relaxed text-muted md:ml-[14%] md:text-[1.35rem]">
+          <p data-about-copy className="mx-auto mt-4 max-w-[34ch] text-center md:mx-0 md:text-left text-lg leading-relaxed text-muted md:ml-[14%] md:text-[1.35rem]">
             {ABOUT.text}
           </p>
           <svg aria-hidden="true" viewBox="955 732 290 60" className="mx-auto mt-5 block w-52 md:mx-0 md:ml-[18%] fill-none stroke-primary">

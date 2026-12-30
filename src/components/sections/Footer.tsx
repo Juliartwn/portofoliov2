@@ -1,3 +1,5 @@
+import { useEffect, useRef } from 'react'
+import { animate, createScope, onScroll } from 'animejs'
 import { SITE } from '../../data/site'
 import { MonkeyMascot } from '../ui/MonkeyMascot'
 
@@ -6,10 +8,42 @@ interface FooterProps {
 }
 
 export function Footer({ onNavigateNotFound }: FooterProps) {
+  const footerRef = useRef<HTMLElement>(null)
+
+  useEffect(() => {
+    const scope = createScope({
+      root: footerRef,
+      mediaQueries: { reduceMotion: '(prefers-reduced-motion: reduce)' },
+    }).add((self) => {
+      if (self?.matches.reduceMotion) return
+      const el = footerRef.current
+      if (!el) return
+
+      animate('[data-footer-peek]', {
+        translateY: [54, 0],
+        rotate: [8, 0],
+        ease: 'linear',
+        autoplay: onScroll({
+          target: el,
+          enter: 'bottom top',
+          leave: 'bottom bottom',
+          sync: 0.25,
+        }),
+      })
+    })
+
+    return () => {
+      scope.revert()
+    }
+  }, [])
+
   return (
-    <footer className="relative overflow-x-clip border-t-2 border-ink bg-ink text-on-dark">
+    <footer ref={footerRef} className="relative overflow-x-clip border-t-2 border-ink bg-ink text-on-dark">
       {/* Peeking monkey mascot along the top-right edge of the footer */}
-      <div className="pointer-events-none absolute -top-[76px] right-6 hidden sm:block md:-top-[92px] md:right-12">
+      <div
+        data-footer-peek
+        className="pointer-events-none absolute -top-[76px] right-6 hidden sm:block md:-top-[92px] md:right-12"
+      >
         <MonkeyMascot
           pose="peek"
           className="h-20 w-20 -rotate-90 md:h-24 md:w-24"

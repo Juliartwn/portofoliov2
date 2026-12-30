@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react'
-import { animate, createScope, stagger } from 'animejs'
+import { animate, createScope, onScroll, stagger } from 'animejs'
 import duo from '../../assets/hero-duo.webp'
 
 const TAGLINE = ['Turning ideas into', 'engaging digital', 'experiences.']
@@ -69,7 +69,7 @@ function Sticker({
           <Grain ids={grain} opacity={0.2}>
             <rect x="3" y="3" width="204" height="62" rx="11" className="fill-forest" />
           </Grain>
-          <text x="105" y="43" textAnchor="middle" fontSize="23" fontWeight="800" className="fill-ink font-sans">
+          <text x="105" y="43" textAnchor="middle" fontSize="23" fontWeight="800" className="fill-ink font-sans select-none">
             {label}
           </text>
         </g>
@@ -187,6 +187,68 @@ export function HeroArt({ label, primary, secondary }: { label: string; primary:
         loop: true,
         alternate: true,
       })
+
+      const el = root.current
+      if (!el) return
+
+      const scrollOpt = () =>
+        onScroll({
+          target: el,
+          enter: 'top top',
+          leave: 'top bottom',
+          sync: 0.25,
+        })
+
+      animate('[data-hero-title]', {
+        translateY: [0, 46],
+        rotate: [0, -1.8],
+        ease: 'linear',
+        autoplay: scrollOpt(),
+      })
+
+      animate('[data-hero-duo]', {
+        translateY: [0, -24],
+        scale: [1, 1.03],
+        ease: 'linear',
+        autoplay: scrollOpt(),
+      })
+
+      animate('[data-hero-float-left]', {
+        translateY: [0, -56],
+        translateX: [0, -24],
+        rotate: [0, -6],
+        ease: 'linear',
+        autoplay: scrollOpt(),
+      })
+
+      animate('[data-hero-float-right]', {
+        translateY: [0, -48],
+        translateX: [0, 22],
+        rotate: [0, 6],
+        ease: 'linear',
+        autoplay: scrollOpt(),
+      })
+
+      animate('[data-hero-float-fast]', {
+        translateY: [0, -78],
+        rotate: [0, 10],
+        ease: 'linear',
+        autoplay: scrollOpt(),
+      })
+
+      animate('[data-hero-sticker-l]', {
+        translateY: [0, 28],
+        rotate: [0, 4],
+        ease: 'linear',
+        autoplay: scrollOpt(),
+      })
+
+      animate('[data-hero-sticker-r]', {
+        translateY: [0, 34],
+        rotate: [0, -4],
+        ease: 'linear',
+        autoplay: scrollOpt(),
+      })
     })
 
     return () => {
@@ -242,72 +304,86 @@ export function HeroArt({ label, primary, secondary }: { label: string; primary:
       </svg>
 
       {/* Desktop */}
-      <svg viewBox="0 0 1672 941" className="hidden h-auto w-full select-none md:block">
+      <svg viewBox="0 0 1672 941" className="hidden h-auto w-full md:block">
         {/* Judul: textLength mengunci lebarnya, jadi posisinya sama di semua layar */}
         <g aria-hidden="true" transform="translate(176 390) rotate(-4.6)">
-          <text textLength="1262" lengthAdjust="spacingAndGlyphs" fontSize="300" className="fill-ink font-display">
-            JULLTWN.
-          </text>
-          <g mask={`url(#${grain.title})`} opacity="0.7">
-            <g filter={`url(#${grain.dots})`}>
-              <text textLength="1262" lengthAdjust="spacingAndGlyphs" fontSize="300" className="fill-primary font-display">
-                JULLTWN.
-              </text>
+          <g data-hero-title style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+            <text textLength="1262" lengthAdjust="spacingAndGlyphs" fontSize="300" className="fill-ink font-display">
+              JULLTWN.
+            </text>
+            <g mask={`url(#${grain.title})`} opacity="0.7" pointerEvents="none" className="select-none" aria-hidden="true">
+              <g filter={`url(#${grain.dots})`}>
+                <text textLength="1262" lengthAdjust="spacingAndGlyphs" fontSize="300" className="fill-primary font-display">
+                  JULLTWN.
+                </text>
+              </g>
             </g>
           </g>
         </g>
 
         {/* Tagline */}
-        <g>
+        <g data-hero-float-right>
           <text className="fill-ink font-sans" fontSize="25" fontWeight="500">
             {TAGLINE.map((line, i) => (
               <tspan key={line} x="1433" y={111 + i * 29}>{line}</tspan>
             ))}
           </text>
-          <path d="M1438 199 Q1490 186 1544 192 L1466 207 Q1490 202 1520 204" fill="none"
+          <path d="M1438 199 Q1490 186 1544 192 L1466 207 Q1490 202 1520 204" fill="none" pointerEvents="none"
             className="stroke-primary" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
         </g>
 
         {/* Badge PORTFOLIO MODE */}
         <g transform="translate(42 132) rotate(-11)">
-          <ModeBadge grain={grain} />
+          <g data-hero-float-left style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+            <ModeBadge grain={grain} />
+          </g>
         </g>
 
         {/* Tombol LET'S BUILD + kursor */}
         <g transform="translate(75 479) rotate(-9)">
-          <BuildTag grain={grain} />
+          <g data-hero-float-fast style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+            <BuildTag grain={grain} />
+          </g>
         </g>
 
-        <Window grain={grain} x={266} y={412} w={218} h={162} rotate={8}>
-          <path d="M24 116 L56 62 L70 84 L82 70 L108 116 Z" className="fill-primary" />
-          <circle cx="80" cy="57" r="8" className="fill-primary" />
-          {[58, 78, 98].map((y) => (
-            <rect key={y} x="120" y={y} width={y === 98 ? 54 : 74} height="8" rx="4" className="fill-teal" />
-          ))}
-          <rect x="24" y="130" width="160" height="8" rx="4" className="fill-muted" />
-        </Window>
+        <g data-hero-float-left style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+          <Window grain={grain} x={266} y={412} w={218} h={162} rotate={8}>
+            <path d="M24 116 L56 62 L70 84 L82 70 L108 116 Z" className="fill-primary" />
+            <circle cx="80" cy="57" r="8" className="fill-primary" />
+            {[58, 78, 98].map((y) => (
+              <rect key={y} x="120" y={y} width={y === 98 ? 54 : 74} height="8" rx="4" className="fill-teal" />
+            ))}
+            <rect x="24" y="130" width="160" height="8" rx="4" className="fill-muted" />
+          </Window>
+        </g>
 
-        <Window grain={grain} x={338} y={617} w={134} h={98} rotate={-7}>
-          <rect x="20" y="45" width="64" height="11" rx="5.5" className="fill-sun" />
-          <rect x="20" y="65" width="90" height="7" rx="3.5" className="fill-teal" />
-          <rect x="20" y="80" width="58" height="7" rx="3.5" className="fill-muted" />
-        </Window>
+        <g data-hero-float-fast style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+          <Window grain={grain} x={338} y={617} w={134} h={98} rotate={-7}>
+            <rect x="20" y="45" width="64" height="11" rx="5.5" className="fill-sun" />
+            <rect x="20" y="65" width="90" height="7" rx="3.5" className="fill-teal" />
+            <rect x="20" y="80" width="58" height="7" rx="3.5" className="fill-muted" />
+          </Window>
+        </g>
 
-        <Window grain={grain} x={1253} y={392} w={226} h={142} rotate={-10}>
-          <g fill="none" className="stroke-primary" strokeWidth="13" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M84 64 L58 88 L84 112" />
-            <path d="M126 58 L104 118" />
-            <path d="M144 64 L170 88 L144 112" />
-          </g>
-        </Window>
+        <g data-hero-float-right style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+          <Window grain={grain} x={1253} y={392} w={226} h={142} rotate={-10}>
+            <g fill="none" className="stroke-primary" strokeWidth="13" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M84 64 L58 88 L84 112" />
+              <path d="M126 58 L104 118" />
+              <path d="M144 64 L170 88 L144 112" />
+            </g>
+          </Window>
+        </g>
 
         {/* Stiker bintang */}
         <g transform="translate(1340 575) rotate(8)">
-          <StarTile grain={grain} />
+          <g data-hero-float-fast style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+            <StarTile grain={grain} />
+          </g>
         </g>
 
         <g transform="translate(1468 672) rotate(-8)">
-          <g>
+          <g data-hero-float-right style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
             <path d={CURSOR} transform="scale(1.15)" className="fill-lime stroke-ink" strokeWidth="5" strokeLinejoin="round" />
           </g>
         </g>
@@ -318,58 +394,70 @@ export function HeroArt({ label, primary, secondary }: { label: string; primary:
         <Plus x={1516} y={553} s={1.2} className="fill-primary" />
 
         {/* Garis semangat */}
-        <g className="fill-none stroke-sun" transform="translate(-60 -10)" strokeWidth="15" strokeLinecap="round">
+        <g pointerEvents="none" className="fill-none stroke-sun" transform="translate(-60 -10)" strokeWidth="15" strokeLinecap="round">
           <path d="M1196 381 L1225 339" />
           <path d="M1217 400 L1254 372" />
           <path d="M1223 422 L1244 414" />
         </g>
-        <g className="fill-none stroke-primary" transform="translate(50 0)" strokeWidth="9" strokeLinecap="round">
+        <g pointerEvents="none" className="fill-none stroke-primary" transform="translate(50 0)" strokeWidth="9" strokeLinecap="round">
           <path d="M860 382 L889 362" />
           <path d="M869 383 L893 380" />
           <path d="M857 390 L872 403" />
         </g>
 
         {/* Bayangan keyboard (polos + bercak), lalu karakter di lapisan paling depan */}
-        <ellipse cx="832" cy="830" rx="590" ry="47" className="fill-lime" opacity="0.3" />
-        <g filter={`url(#${grain.dots})`} opacity="0.7">
+        <ellipse cx="832" cy="830" rx="590" ry="47" className="fill-lime" opacity="0.3" pointerEvents="none" />
+        <g filter={`url(#${grain.dots})`} opacity="0.7" pointerEvents="none">
           <ellipse cx="832" cy="830" rx="590" ry="47" className="fill-primary" opacity="0.3" />
         </g>
-        <image href={duo} x="309" y="165" width="1047" height="748" role="img" aria-label={label} />
-        <g mask={`url(#art-fade-${uid})`} opacity="0.45" pointerEvents="none" aria-hidden="true">
-          <image href={duo} x="309" y="165" width="1047" height="748" filter={`url(#art-${uid})`} />
+        <g data-hero-duo style={{ transformBox: 'fill-box', transformOrigin: 'center bottom' }} pointerEvents="none">
+          <image href={duo} x="309" y="165" width="1047" height="748" role="img" aria-label={label} pointerEvents="none" />
+          <g mask={`url(#art-fade-${uid})`} opacity="0.45" pointerEvents="none" aria-hidden="true">
+            <image href={duo} x="309" y="165" width="1047" height="748" filter={`url(#art-${uid})`} />
+          </g>
         </g>
 
-        <Sticker {...primary} grain={grain} x={62} y={760} rotate={-7} fill="fill-primary" />
-        <Sticker {...secondary} grain={grain} x={1397} y={750} rotate={7} fill="fill-sun" />
+        <g data-hero-sticker-l style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+          <Sticker {...primary} grain={grain} x={62} y={760} rotate={-7} fill="fill-primary" />
+        </g>
+        <g data-hero-sticker-r style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+          <Sticker {...secondary} grain={grain} x={1397} y={750} rotate={7} fill="fill-sun" />
+        </g>
       </svg>
 
       {/* HP: koordinat mengikuti mockup selebar 1024 */}
-      <svg viewBox="0 160 1024 1200" className="-mx-4 block h-auto w-[calc(100%+2rem)] max-w-[560px] select-none sm:mx-auto sm:w-full md:hidden">
+      <svg viewBox="0 160 1024 1200" className="-mx-4 block h-auto w-[calc(100%+2rem)] max-w-[560px] sm:mx-auto sm:w-full md:hidden">
         <g aria-hidden="true" transform="translate(72 594) rotate(-3.9)">
-          <text textLength="920" lengthAdjust="spacingAndGlyphs" fontSize="236" className="fill-ink font-display">
-            JULLTWN.
-          </text>
-          <g mask={`url(#${grain.title})`} opacity="0.7">
-            <g filter={`url(#${grain.dots})`}>
-              <text textLength="920" lengthAdjust="spacingAndGlyphs" fontSize="236" className="fill-primary font-display">
-                JULLTWN.
-              </text>
+          <g data-hero-title style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+            <text textLength="920" lengthAdjust="spacingAndGlyphs" fontSize="236" className="fill-ink font-display">
+              JULLTWN.
+            </text>
+            <g mask={`url(#${grain.title})`} opacity="0.7" pointerEvents="none" className="select-none" aria-hidden="true">
+              <g filter={`url(#${grain.dots})`}>
+                <text textLength="920" lengthAdjust="spacingAndGlyphs" fontSize="236" className="fill-primary font-display">
+                  JULLTWN.
+                </text>
+              </g>
             </g>
           </g>
         </g>
 
-        <text className="fill-ink font-sans" fontSize="29" fontWeight="500">
-          {TAGLINE.map((line, i) => (
-            <tspan key={line} x="745" y={222 + i * 33}>{line}</tspan>
-          ))}
-        </text>
-        <path transform="translate(-690 112)" d="M1438 199 Q1490 186 1544 192 L1466 207 Q1490 202 1520 204" fill="none"
-          className="stroke-primary" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
+        <g data-hero-float-right>
+          <text className="fill-ink font-sans" fontSize="29" fontWeight="500">
+            {TAGLINE.map((line, i) => (
+              <tspan key={line} x="745" y={222 + i * 33}>{line}</tspan>
+            ))}
+          </text>
+          <path transform="translate(-690 112)" d="M1438 199 Q1490 186 1544 192 L1466 207 Q1490 202 1520 204" fill="none" pointerEvents="none"
+            className="stroke-primary" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
+        </g>
 
         <g transform="translate(80 264) rotate(-13) scale(1.3)">
-          <ModeBadge grain={grain} />
+          <g data-hero-float-left style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+            <ModeBadge grain={grain} />
+          </g>
         </g>
-        <g className="stroke-sun" strokeWidth="11" strokeLinecap="round">
+        <g pointerEvents="none" className="stroke-sun" strokeWidth="11" strokeLinecap="round">
           <path d="M320 310 L342 288" />
           <path d="M328 326 L358 315" />
           <path d="M326 341 L355 346" />
@@ -377,32 +465,40 @@ export function HeroArt({ label, primary, secondary }: { label: string; primary:
 
         <TriangleCard grain={grain} />
         <g transform="translate(192 620) scale(.7)">
-          <Window grain={grain} x={0} y={0} w={218} h={162} rotate={8}>
-            <path d="M24 116 L56 62 L70 84 L82 70 L108 116 Z" className="fill-primary" />
-            <circle cx="80" cy="57" r="8" className="fill-primary" />
-            {[58, 78, 98].map((y) => (
-              <rect key={y} x="120" y={y} width={y === 98 ? 54 : 74} height="8" rx="4" className="fill-primary" />
-            ))}
-          </Window>
+          <g data-hero-float-left style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+            <Window grain={grain} x={0} y={0} w={218} h={162} rotate={8}>
+              <path d="M24 116 L56 62 L70 84 L82 70 L108 116 Z" className="fill-primary" />
+              <circle cx="80" cy="57" r="8" className="fill-primary" />
+              {[58, 78, 98].map((y) => (
+                <rect key={y} x="120" y={y} width={y === 98 ? 54 : 74} height="8" rx="4" className="fill-primary" />
+              ))}
+            </Window>
+          </g>
         </g>
         <g transform="translate(796 602) scale(.68)">
-          <Window grain={grain} x={0} y={0} w={226} h={142} rotate={-10}>
-            <g fill="none" className="stroke-primary" strokeWidth="13" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M84 64 L58 88 L84 112" />
-              <path d="M126 58 L104 118" />
-              <path d="M144 64 L170 88 L144 112" />
-            </g>
-          </Window>
+          <g data-hero-float-right style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+            <Window grain={grain} x={0} y={0} w={226} h={142} rotate={-10}>
+              <g fill="none" className="stroke-primary" strokeWidth="13" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M84 64 L58 88 L84 112" />
+                <path d="M126 58 L104 118" />
+                <path d="M144 64 L170 88 L144 112" />
+              </g>
+            </Window>
+          </g>
         </g>
         <Checklist grain={grain} />
 
         <g transform="translate(44 786) rotate(-9) scale(1.1)">
-          <BuildTag grain={grain} />
+          <g data-hero-float-fast style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+            <BuildTag grain={grain} />
+          </g>
         </g>
         <g transform="translate(918 874) rotate(8) scale(.8)">
-          <StarTile grain={grain} />
+          <g data-hero-float-fast style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+            <StarTile grain={grain} />
+          </g>
         </g>
-        <path d={CURSOR} transform="translate(950 978) rotate(-8) scale(.95)" className="fill-lime stroke-ink"
+        <path d={CURSOR} transform="translate(950 978) rotate(-8) scale(.95)" pointerEvents="none" className="fill-lime stroke-ink"
           strokeWidth="5" strokeLinejoin="round" />
 
         <Plus x={356} y={625} s={0.65} className="fill-primary" />
@@ -412,16 +508,18 @@ export function HeroArt({ label, primary, secondary }: { label: string; primary:
         <Plus x={246} y={795} s={0.7} className="fill-primary" />
         <Plus x={74} y={927} s={0.8} className="fill-primary" />
 
-        <ellipse cx="495" cy="1076" rx="465" ry="42" className="fill-lime" opacity="0.3" />
-        <g filter={`url(#${grain.dots})`} opacity="0.7">
+        <ellipse cx="495" cy="1076" rx="465" ry="42" className="fill-lime" opacity="0.3" pointerEvents="none" />
+        <g filter={`url(#${grain.dots})`} opacity="0.7" pointerEvents="none">
           <ellipse cx="495" cy="1076" rx="465" ry="42" className="fill-primary" opacity="0.3" />
         </g>
-        <image href={duo} x="52" y="535" width="880" height="560" preserveAspectRatio="xMidYMax meet"
-          role="img" aria-label={label} />
+        <g data-hero-duo style={{ transformBox: 'fill-box', transformOrigin: 'center bottom' }} pointerEvents="none">
+          <image href={duo} x="52" y="535" width="880" height="560" preserveAspectRatio="xMidYMax meet"
+            role="img" aria-label={label} pointerEvents="none" />
+        </g>
 
         <Sticker {...primary} grain={grain} x={145} y={1210} rotate={-5} scale={1.53} fill="fill-primary" />
         <Sticker {...secondary} grain={grain} x={527} y={1190} rotate={4} scale={1.5} fill="fill-sun" />
-        <g className="stroke-primary" strokeWidth="11" strokeLinecap="round">
+        <g pointerEvents="none" className="stroke-primary" strokeWidth="11" strokeLinecap="round">
           <path d="M832 1180 L849 1156" />
           <path d="M851 1196 L880 1176" />
           <path d="M862 1215 L889 1209" />

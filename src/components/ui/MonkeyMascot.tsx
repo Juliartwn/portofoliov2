@@ -3,6 +3,7 @@ import monkeyChill from '../../assets/monkey-chill.png'
 import monkeyJump from '../../assets/monkey-jump.png'
 import monkeyLaptop from '../../assets/monkey-laptop.png'
 import monkeyPeek from '../../assets/monkey-peek.png'
+import monkeyPeekUp from '../../assets/monkey-peek-up.png'
 import monkeyProud from '../../assets/monkey-proud.png'
 import monkeyShield from '../../assets/monkey-shield.png'
 import monkeyThink from '../../assets/monkey-think.png'
@@ -13,6 +14,7 @@ export type MonkeyPose =
   | 'chill'
   | 'jump'
   | 'peek'
+  | 'peekUp'
   | 'think'
   | 'angry'
   | 'shield'
@@ -23,6 +25,7 @@ const POSE_SRC: Record<MonkeyPose, string> = {
   chill: monkeyChill,
   jump: monkeyJump,
   peek: monkeyPeek,
+  peekUp: monkeyPeekUp,
   think: monkeyThink,
   angry: monkeyAngry,
   shield: monkeyShield,

@@ -1,5 +1,5 @@
 import { useEffect, useState, type CSSProperties } from 'react'
-import { animate, createScope, stagger } from 'animejs'
+import { animate, createScope, onScroll, stagger } from 'animejs'
 import { Briefcase, ChevronLeft, ChevronRight, ExternalLink, ShieldCheck, FileText } from 'lucide-react'
 import { CERTIFICATES, INTERNSHIP, type CertificateItem } from '../../data/experience'
 import { Button } from '../ui/Button'
@@ -182,25 +182,33 @@ function ExperienceArt() {
   return (
     <svg aria-hidden="true" viewBox="45 95 555 465" className="mx-auto block h-auto w-full max-w-[560px]">
       <ellipse cx="343" cy="523" rx="250" ry="34" className="fill-primary" opacity="0.3" />
-      <image href={duo} x="165" y="109" width="400" height="438" />
+      <g data-exp-duo style={{ transformBox: 'fill-box', transformOrigin: 'center bottom' }}>
+        <image href={duo} x="165" y="109" width="400" height="438" pointerEvents="none" />
+      </g>
 
       <g transform="translate(152 168) rotate(-12)">
-        <rect x="-90" y="-22" width="190" height="56" rx="12" className="fill-forest stroke-ink" strokeWidth="3" />
-        <rect x="-95" y="-28" width="190" height="56" rx="12" className="fill-paper stroke-ink" strokeWidth="4" />
-        <text y="8" textAnchor="middle" fontSize="23" fontWeight="800" textLength="158" lengthAdjust="spacingAndGlyphs"
-          className="fill-ink font-sans">MY EXPERIENCE</text>
+        <g data-exp-badge style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+          <rect x="-90" y="-22" width="190" height="56" rx="12" className="fill-forest stroke-ink" strokeWidth="3" />
+          <rect x="-95" y="-28" width="190" height="56" rx="12" className="fill-paper stroke-ink" strokeWidth="4" />
+          <text y="8" textAnchor="middle" fontSize="23" fontWeight="800" textLength="158" lengthAdjust="spacingAndGlyphs"
+            className="fill-ink font-sans">MY EXPERIENCE</text>
+        </g>
       </g>
       <path d="M96 222 Q160 196 224 190 L112 226" fill="none" className="stroke-primary" strokeWidth="6"
         strokeLinecap="round" strokeLinejoin="round" />
 
       <g transform="translate(115 303) rotate(-14)">
-        <path d="M-57-42 H45 Q57-42 57-30 V30 Q57 42 45 42 H36 L48 60 L14 42 H-45 Q-57 42-57 30 V-30 Q-57-42-45-42Z"
-          className="fill-ink stroke-forest" strokeWidth="4" strokeLinejoin="round" />
-        <g fill="none" className="stroke-primary" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M-17-15 L-31 0 L-17 15 M7-20 L-7 20 M17-15 L31 0 L17 15" />
+        <g data-exp-bubble style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+          <path d="M-57-42 H45 Q57-42 57-30 V30 Q57 42 45 42 H36 L48 60 L14 42 H-45 Q-57 42-57 30 V-30 Q-57-42-45-42Z"
+            className="fill-ink stroke-forest" strokeWidth="4" strokeLinejoin="round" />
+          <g fill="none" className="stroke-primary" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M-17-15 L-31 0 L-17 15 M7-20 L-7 20 M17-15 L31 0 L17 15" />
+          </g>
         </g>
       </g>
-      <StarTile x={97} y={463} rotate={8} />
+      <g data-exp-badge style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+        <StarTile x={97} y={463} rotate={8} />
+      </g>
 
       <g className="stroke-sun" strokeWidth="11" strokeLinecap="round">
         <path d="M494 154 L510 125 M505 165 L531 142 M510 176 L540 166" />
@@ -220,14 +228,16 @@ function ExperienceTitle() {
     <svg aria-hidden="true" viewBox="595 125 565 260" className="mx-auto block h-auto w-full max-w-[600px]">
       {lines.map((t) => (
         <g key={t.text} transform={`translate(612 ${t.y}) rotate(-3.4)`} className="font-display">
-          <text fontSize={t.size} textLength={t.length} lengthAdjust="spacingAndGlyphs" className="fill-ink">
-            {t.text}
-          </text>
-          <g mask="url(#exp-fade)" opacity="0.7">
-            <g filter="url(#exp-dots)">
-              <text fontSize={t.size} textLength={t.length} lengthAdjust="spacingAndGlyphs" className="fill-primary">
-                {t.text}
-              </text>
+          <g data-exp-title style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+            <text fontSize={t.size} textLength={t.length} lengthAdjust="spacingAndGlyphs" className="fill-ink">
+              {t.text}
+            </text>
+            <g mask="url(#exp-fade)" opacity="0.7" pointerEvents="none" className="select-none" aria-hidden="true">
+              <g filter="url(#exp-dots)">
+                <text fontSize={t.size} textLength={t.length} lengthAdjust="spacingAndGlyphs" className="fill-primary">
+                  {t.text}
+                </text>
+              </g>
             </g>
           </g>
         </g>
@@ -331,6 +341,89 @@ export function Experience() {
         loop: true,
         alternate: true,
       })
+
+      const el = sectionRef.current
+      if (!el) return
+
+      const topBlock = el.querySelector<HTMLElement>('[data-exp-top]')
+      if (topBlock) {
+        const scrollOpt = () =>
+          onScroll({
+            target: topBlock,
+            enter: 'bottom top',
+            leave: 'top bottom',
+            sync: 0.25,
+          })
+
+        animate('[data-exp-duo]', {
+          translateY: [32, -20],
+          ease: 'linear',
+          autoplay: scrollOpt(),
+        })
+
+        animate('[data-exp-badge]', {
+          translateY: [36, -34],
+          rotate: [-6, 6],
+          ease: 'linear',
+          autoplay: scrollOpt(),
+        })
+
+        animate('[data-exp-bubble]', {
+          translateY: [48, -32],
+          translateX: [-12, 12],
+          rotate: [6, -6],
+          ease: 'linear',
+          autoplay: scrollOpt(),
+        })
+
+        animate('[data-exp-title]', {
+          translateY: [22, -14],
+          rotate: [2, -1.8],
+          ease: 'linear',
+          autoplay: scrollOpt(),
+        })
+      }
+
+      const jobWrap = el.querySelector<HTMLElement>('[data-exp-job]')
+      if (jobWrap) {
+        animate(jobWrap, {
+          translateY: [26, -12],
+          rotate: [1.2, -1],
+          ease: 'linear',
+          autoplay: onScroll({
+            target: jobWrap,
+            enter: 'bottom top',
+            leave: 'center center',
+            sync: 0.25,
+          }),
+        })
+      }
+
+      const certsBlock = el.querySelector<HTMLElement>('#sertifikat')
+      if (certsBlock) {
+        animate('[data-cert-marquee-shift]', {
+          translateX: [36, -64],
+          ease: 'linear',
+          autoplay: onScroll({
+            target: certsBlock,
+            enter: 'bottom top',
+            leave: 'top bottom',
+            sync: 0.25,
+          }),
+        })
+
+        animate('[data-cert-heading]', {
+          translateY: [24, -14],
+          rotate: [2, -2],
+          ease: 'linear',
+          autoplay: onScroll({
+            target: certsBlock,
+            enter: 'bottom top',
+            leave: 'top bottom',
+            sync: 0.25,
+          }),
+        })
+      }
     })
     return () => {
       scope.revert()
@@ -345,7 +438,7 @@ export function Experience() {
       className="overflow-x-clip bg-canvas"
     >
       <div className="mx-auto max-w-[1100px] px-5 py-12 md:py-20">
-        <div className="grid items-center gap-8 lg:grid-cols-2">
+        <div data-exp-top className="grid items-center gap-8 lg:grid-cols-2">
           {/* Di HP ilustrasi ada di bawah teks */}
           <div data-reveal className="order-2 lg:order-none">
             <ExperienceArt />
@@ -375,7 +468,7 @@ export function Experience() {
           <Plus className="top-1/3 -left-3 md:-left-12" />
           <Plus className="top-1/2 -right-3 md:-right-12" />
           {JOBS.map((job, i) => (
-            <div data-reveal key={job.company}>
+            <div data-reveal data-exp-job key={job.company}>
               <JobCard job={job} tilt={i % 2 ? 'rotate-[0.8deg]' : '-rotate-[1.2deg]'} />
             </div>
           ))}
@@ -389,7 +482,7 @@ export function Experience() {
       >
 
         <div className="relative mx-auto max-w-[1200px] px-6 text-center">
-          <h2 className="font-display text-[clamp(2.5rem,6.5vw,4.5rem)] leading-none text-ink uppercase">
+          <h2 data-cert-heading className="font-display text-[clamp(2.5rem,6.5vw,4.5rem)] leading-none text-ink uppercase">
             <span className="inline-block -rotate-2">
               <GrainText>Sertifikat &amp; Pencapaian</GrainText>
             </span>
@@ -399,7 +492,8 @@ export function Experience() {
 
         {/* Giant scrolling background marquee words */}
         <div aria-hidden="true" className="pointer-events-none relative mt-8 overflow-hidden select-none">
-          <div className="flex w-max animate-marquee-slow items-center gap-12">
+          <div data-cert-marquee-shift>
+            <div className="flex w-max animate-marquee-slow items-center gap-12">
             {[
               ...SITE.experience.certsMarquee,
               ...SITE.experience.certsMarquee,
@@ -415,6 +509,7 @@ export function Experience() {
                 {word}
               </span>
             ))}
+            </div>
           </div>
         </div>
 

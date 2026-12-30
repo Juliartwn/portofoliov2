@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react'
-import { animate, createScope, stagger } from 'animejs'
+import { animate, createScope, onScroll, stagger } from 'animejs'
 import { Mail } from 'lucide-react'
 import monkey from '../../assets/contact-monkey.webp'
 import { SITE } from '../../data/site'
@@ -76,14 +76,16 @@ function TitleArt({ ids, mobile = false }: { ids: GrainIds; mobile?: boolean }) 
       </g>
       {lines.map((t) => (
         <g key={t.text} transform={t.transform} className="font-display">
-          <text fontSize={t.size} textLength={t.length} lengthAdjust="spacingAndGlyphs" className="fill-ink">
-            {t.text}
-          </text>
-          <g mask={`url(#${ids.title})`} opacity="0.7">
-            <g filter={`url(#${ids.dots})`}>
-              <text fontSize={t.size} textLength={t.length} lengthAdjust="spacingAndGlyphs" className="fill-primary">
-                {t.text}
-              </text>
+          <g data-contact-title style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+            <text fontSize={t.size} textLength={t.length} lengthAdjust="spacingAndGlyphs" className="fill-ink">
+              {t.text}
+            </text>
+            <g mask={`url(#${ids.title})`} opacity="0.7" pointerEvents="none" className="select-none" aria-hidden="true">
+              <g filter={`url(#${ids.dots})`}>
+                <text fontSize={t.size} textLength={t.length} lengthAdjust="spacingAndGlyphs" className="fill-primary">
+                  {t.text}
+                </text>
+              </g>
             </g>
           </g>
         </g>
@@ -115,6 +117,52 @@ export function Contact() {
         ease: 'inOutSine',
         loop: true,
         alternate: true,
+      })
+
+      const el = sectionRef.current
+      if (!el) return
+
+      const scrollOpt = () =>
+        onScroll({
+          target: el,
+          enter: 'bottom top',
+          leave: 'top bottom',
+          sync: 0.25,
+        })
+
+      animate('[data-contact-title]', {
+        translateY: [24, -14],
+        rotate: [2, -2],
+        ease: 'linear',
+        autoplay: scrollOpt(),
+      })
+
+      animate('[data-contact-monkey]', {
+        translateY: [32, -20],
+        ease: 'linear',
+        autoplay: scrollOpt(),
+      })
+
+      animate('[data-contact-mail]', {
+        translateY: [42, -38],
+        rotate: [-8, 8],
+        ease: 'linear',
+        autoplay: scrollOpt(),
+      })
+
+      animate('[data-contact-plane]', {
+        translateX: [-34, 42],
+        translateY: [28, -32],
+        rotate: [-6, 6],
+        ease: 'linear',
+        autoplay: scrollOpt(),
+      })
+
+      animate('[data-contact-window]', {
+        translateY: [44, -30],
+        rotate: [6, -5],
+        ease: 'linear',
+        autoplay: scrollOpt(),
       })
     })
     return () => {
@@ -204,29 +252,35 @@ export function Contact() {
           <Grain ids={grain} opacity={0.5}>
             <ellipse cx="1275" cy="724" rx="400" ry="46" className="fill-primary" />
           </Grain>
-          <image href={monkey} x="944" y="293" width="673" height="472" />
+          <g data-contact-monkey style={{ transformBox: 'fill-box', transformOrigin: 'center bottom' }}>
+            <image href={monkey} x="944" y="293" width="673" height="472" pointerEvents="none" />
+          </g>
 
           {/* Balon email */}
             <g transform="translate(1010 274) rotate(-16)">
-              <path d="M-42-48 H42 Q58-48 58-32 V26 Q58 42 42 42 H36 L46 66 L10 42 H-42 Q-58 42-58 26 V-32 Q-58-48-42-48Z"
-                transform="translate(5 7)" className="fill-forest" />
-              <path d="M-42-48 H42 Q58-48 58-32 V26 Q58 42 42 42 H36 L46 66 L10 42 H-42 Q-58 42-58 26 V-32 Q-58-48-42-48Z"
-                className="fill-paper stroke-ink" strokeWidth="5" />
-              <Grain ids={grain} fade>
-                <path d="M-42-48 H42 Q58-48 58-32 V26 Q58 42 42 42 H36 L46 66 L10 42 H-42 Q-58 42-58 26 V-32 Q-58-48-42-48Z" className="fill-forest" />
-              </Grain>
-              <rect x="-28" y="-22" width="56" height="39" rx="5" className="fill-sun stroke-ink" strokeWidth="5" />
-              <path d="M-26-18 L0 2 L26-18" fill="none" className="stroke-ink" strokeWidth="5" />
+              <g data-contact-mail style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+                <path d="M-42-48 H42 Q58-48 58-32 V26 Q58 42 42 42 H36 L46 66 L10 42 H-42 Q-58 42-58 26 V-32 Q-58-48-42-48Z"
+                  transform="translate(5 7)" className="fill-forest" />
+                <path d="M-42-48 H42 Q58-48 58-32 V26 Q58 42 42 42 H36 L46 66 L10 42 H-42 Q-58 42-58 26 V-32 Q-58-48-42-48Z"
+                  className="fill-paper stroke-ink" strokeWidth="5" />
+                <Grain ids={grain} fade>
+                  <path d="M-42-48 H42 Q58-48 58-32 V26 Q58 42 42 42 H36 L46 66 L10 42 H-42 Q-58 42-58 26 V-32 Q-58-48-42-48Z" className="fill-forest" />
+                </Grain>
+                <rect x="-28" y="-22" width="56" height="39" rx="5" className="fill-sun stroke-ink" strokeWidth="5" />
+                <path d="M-26-18 L0 2 L26-18" fill="none" className="stroke-ink" strokeWidth="5" />
+              </g>
             </g>
 
           {/* Pesawat kertas */}
           <path d="M1497 217 C1570 205 1610 235 1602 265 C1598 285 1588 290 1586 292" fill="none"
             className="stroke-ink" strokeWidth="3" strokeDasharray="11 10" strokeLinecap="round" />
-          <path d="M1390 193 L1493 182 L1453 255 L1433 220Z M1433 220 L1493 182" className="fill-lime stroke-ink"
-            strokeWidth="6" strokeLinejoin="round" />
-          <Grain ids={grain} opacity={0.4}>
-            <path d="M1390 193 L1493 182 L1453 255 L1433 220Z" className="fill-forest" />
-          </Grain>
+          <g data-contact-plane style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+            <path d="M1390 193 L1493 182 L1453 255 L1433 220Z M1433 220 L1493 182" className="fill-lime stroke-ink"
+              strokeWidth="6" strokeLinejoin="round" />
+            <Grain ids={grain} opacity={0.4}>
+              <path d="M1390 193 L1493 182 L1453 255 L1433 220Z" className="fill-forest" />
+            </Grain>
+          </g>
 
           <g className="stroke-sun" strokeWidth="15" strokeLinecap="round">
             <path d="M1315 222 L1299 274 M1352 244 L1324 288 M1371 285 L1333 304" />
@@ -234,18 +288,20 @@ export function Contact() {
 
           {/* Jendela ajakan */}
           <g transform="translate(1596 397) rotate(7)">
-            <rect x="-105" y="-67" width="222" height="146" rx="14" className="fill-forest" />
-            <rect x="-111" y="-73" width="222" height="146" rx="14" className="fill-paper stroke-ink" strokeWidth="5" />
-            <Grain ids={grain} fade>
-              <rect x="-111" y="-73" width="222" height="146" rx="14" className="fill-forest" />
-            </Grain>
-            <path d="M-108-38 V-61 Q-108-70-99-70 H99 Q108-70 108-61 V-38Z" className="fill-forest" />
-            <circle cx="-89" cy="-54" r="6" className="fill-coral" />
-            <circle cx="-69" cy="-54" r="6" className="fill-sun" />
-            <circle cx="-49" cy="-54" r="6" className="fill-primary" />
-            <g fontSize="31" fontWeight="800" className="fill-ink font-sans">
-              <text x="-84" y="1">Let’s</text>
-              <text x="-84" y="37">connect!</text>
+            <g data-contact-window style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+              <rect x="-105" y="-67" width="222" height="146" rx="14" className="fill-forest" />
+              <rect x="-111" y="-73" width="222" height="146" rx="14" className="fill-paper stroke-ink" strokeWidth="5" />
+              <Grain ids={grain} fade>
+                <rect x="-111" y="-73" width="222" height="146" rx="14" className="fill-forest" />
+              </Grain>
+              <path d="M-108-38 V-61 Q-108-70-99-70 H99 Q108-70 108-61 V-38Z" className="fill-forest" />
+              <circle cx="-89" cy="-54" r="6" className="fill-coral" />
+              <circle cx="-69" cy="-54" r="6" className="fill-sun" />
+              <circle cx="-49" cy="-54" r="6" className="fill-primary" />
+              <g fontSize="31" fontWeight="800" className="fill-ink font-sans">
+                <text x="-84" y="1">Let’s</text>
+                <text x="-84" y="37">connect!</text>
+              </g>
             </g>
           </g>
           <path d="M1649 461 L1699 488 L1677 494 L1690 514 L1675 522 L1663 501 L1650 515Z"
