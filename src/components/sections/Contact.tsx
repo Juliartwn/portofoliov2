@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react'
-import { animate, createScope, createTimeline, stagger } from 'animejs'
+import { animate, createScope, createTimeline, stagger, svg  } from 'animejs'
 import { Mail } from 'lucide-react'
 import monkey from '../../assets/contact-monkey.webp'
 import { SITE } from '../../data/site'
@@ -201,6 +201,8 @@ export function Contact() {
         for (const node of nodes) node.style.opacity = '0'
         prepareScribbles(artBlock)
 
+        const trail = svg.createDrawable(artBlock.querySelectorAll('[data-contact-trail]'), 0, 0)
+
         const stop = observeOnScreen(artBlock, () => {
           const tl = createTimeline()
           tl.add(artBlock.querySelectorAll('[data-contact-shadow]'), {
@@ -286,6 +288,15 @@ export function Contact() {
               ease: 'outBack(1.6)',
             },
             520,
+          )
+          tl.add(
+            trail,
+            {
+              draw: ['0 0', '0 1'],
+              duration: 700,
+              ease: 'inOutSine',
+            },
+            760,
           )
           drawScribbles(artBlock, { delay: 440, duration: 1120 })
         })
@@ -406,7 +417,12 @@ export function Contact() {
             </g>
 
           {/* Pesawat kertas */}
+          <mask id={`trail-${uid}`} maskUnits="userSpaceOnUse" x="1480" y="180" width="150" height="130">
+            <path data-contact-trail d="M1497 217 C1570 205 1610 235 1602 265 C1598 285 1588 290 1586 292"
+              fill="none" stroke="white" strokeWidth="10" />
+          </mask>
           <path d="M1497 217 C1570 205 1610 235 1602 265 C1598 285 1588 290 1586 292" fill="none"
+            mask={`url(#trail-${uid})`}
             className="stroke-ink" strokeWidth="3" strokeDasharray="11 10" strokeLinecap="round" />
           <g data-contact-plane style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
             <g data-bob="8" style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
