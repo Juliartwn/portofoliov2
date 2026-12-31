@@ -562,7 +562,7 @@ export function HeroArt({
       </svg>
 
       {/* HP: koordinat mengikuti mockup selebar 1024 */}
-      <svg viewBox="-24 130 1072 1265" className="block h-auto w-[calc(100%+2rem)] max-w-[560px] sm:mx-auto sm:w-full md:hidden">
+      <svg viewBox="-24 130 1072 1265" className="-mx-4 block h-auto w-[calc(100%+2rem)] max-w-[560px] sm:mx-auto sm:w-full md:hidden">
         <g aria-hidden="true" transform="translate(72 594) rotate(-3.9)">
           <g data-hero-title style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
             <text textLength="920" lengthAdjust="spacingAndGlyphs" fontSize="236" className="fill-ink font-display">

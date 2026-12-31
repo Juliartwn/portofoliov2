@@ -1,6 +1,7 @@
 import { createTimeline, animate, stagger } from 'animejs'
 import { Mail } from 'lucide-react'
 import monkey from '../../assets/footer-monkey.webp'
+import logo from '../../assets/logo-white.svg'
 import { SITE } from '../../data/site'
 import { useSectionEnter } from '../../hooks/useSectionEnter'
 import { drawScribbles, prepareScribbles, startAmbientBob } from '../../utils/motion'
@@ -9,7 +10,6 @@ interface FooterProps {
   onNavigateNotFound: () => void
 }
 
-// TODO: ganti dengan alamat profil asli
 const SOCIALS = [
   {
     label: 'GitHub',
@@ -223,8 +223,8 @@ export function Footer({ onNavigateNotFound }: FooterProps) {
           <div className="grid grid-cols-2 gap-x-6 gap-y-8 sm:gap-10 md:grid-cols-4 xl:grid-cols-[1.7fr_1fr_1fr_1fr_1fr_0.6fr]">
             <div data-footer-col className="col-span-2 md:col-span-4 xl:col-span-1">
               <a href="#beranda" className="inline-flex items-center gap-3 sm:gap-4">
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary font-display text-2xl text-ink sm:h-12 sm:w-12 sm:text-3xl">J</span>
-                <span className="font-display text-3xl uppercase sm:text-4xl">JULLTWN</span>
+                <img src={logo} alt="Logo" className="h-7 w-7 sm:h-13 sm:w-13" />
+                <span className="font-display text-3xl uppercase sm:text-4xl">{SITE.brand}</span>
               </a>
               <p className="mt-4 max-w-[24ch] text-base leading-snug sm:mt-5 sm:text-lg">
                 Turning ideas into engaging digital experiences.

@@ -4,6 +4,7 @@ import { Menu, X } from 'lucide-react'
 import { SITE } from '../../data/site'
 import { useActiveSection } from '../../hooks/useActiveSection'
 import { Button } from '../ui/Button'
+import Logo from '../../assets/logo-green.svg'
 
 const SECTION_IDS = SITE.nav.map((item) => item.id)
 
@@ -48,14 +49,9 @@ export function Nav({ ready = true }: NavProps) {
       <div data-nav-inner className="mx-auto flex h-14 max-w-[1200px] items-center justify-between gap-3 px-4 sm:h-16 sm:gap-4 sm:px-6">
         <a
           href="#beranda"
-          className="inline-flex items-center gap-2 font-display text-lg tracking-wide text-ink uppercase transition-opacity duration-150 hover:opacity-80 sm:text-xl"
+          className="inline-flex items-center justify-center gap-2 font-display text-lg tracking-wide text-ink uppercase transition-opacity duration-150 hover:opacity-80 sm:text-2xl"
         >
-          <span
-            aria-hidden="true"
-            className="inline-flex h-7 w-7 items-center justify-center rounded-[8px] border-2 border-ink bg-primary font-display text-base leading-none text-ink"
-          >
-            J
-          </span>
+          <img src={Logo} alt="Logo" className="h-10 w-10" />
           <span>{SITE.brand}</span>
         </a>
 

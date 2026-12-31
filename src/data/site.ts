@@ -5,7 +5,7 @@ export interface NavItem {
 }
 
 export const SITE = {
-  brand: 'JULLTWN',
+  brand: 'JULLTWN.',
   fullName: 'Juli Artawan',
   statusShort: 'Web Developer & UI/UX Designer · Bali',
   email: 'juliartawan630@gmail.com', 
