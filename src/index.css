@@ -120,7 +120,7 @@ section[id] {
 
 /* Section spacing */
 .section-poster {
-  padding-block: clamp(5rem, 10vw, 9rem);
+  padding-block: clamp(5rem, 10vw, 5rem);
 }
 
 /* Marquee strips */

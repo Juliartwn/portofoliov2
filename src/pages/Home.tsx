@@ -9,10 +9,11 @@ import { LogoWall } from '../components/sections/LogoWall'
 import { Nav } from '../components/sections/Nav'
 
 interface HomeProps {
+  heroReady: boolean
   onNavigateNotFound: () => void
 }
 
-export function Home({ onNavigateNotFound }: HomeProps) {
+export function Home({ heroReady, onNavigateNotFound }: HomeProps) {
   return (
     <div className="min-h-dvh bg-canvas text-ink">
       <a
@@ -21,9 +22,9 @@ export function Home({ onNavigateNotFound }: HomeProps) {
       >
         Lewati ke konten utama
       </a>
-      <Nav />
+      <Nav ready={heroReady} />
       <main id="konten-utama">
-        <Hero />
+        <Hero ready={heroReady} />
         <About />
         <LogoWall />
         <Features />

@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
+import { LoadingScreen } from './components/ui/LoadingScreen'
 import { Home } from './pages/Home'
 import { NotFound } from './pages/NotFound'
 
@@ -8,6 +9,11 @@ function getPathname(): string {
 
 export default function App() {
   const [pathname, setPathname] = useState<string>(getPathname)
+  const [loaderDone, setLoaderDone] = useState(false)
+  const [heroReady, setHeroReady] = useState(false)
+
+  const handleReveal = useCallback(() => setHeroReady(true), [])
+  const handleDone = useCallback(() => setLoaderDone(true), [])
 
   useEffect(() => {
     function handlePopState() {
@@ -31,5 +37,15 @@ export default function App() {
     return <NotFound path={pathname} onGoHome={() => navigate('/')} />
   }
 
-  return <Home onNavigateNotFound={() => navigate('/halaman-tidak-ada')} />
+  return (
+    <>
+      <Home
+        heroReady={heroReady}
+        onNavigateNotFound={() => navigate('/halaman-tidak-ada')}
+      />
+      {!loaderDone ? (
+        <LoadingScreen onReveal={handleReveal} onDone={handleDone} />
+      ) : null}
+    </>
+  )
 }

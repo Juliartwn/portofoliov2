@@ -91,7 +91,7 @@ await sapa({
     secondaryCta: 'Lihat karya',
   },
   footer: {
-    copyright: '© 2026 Juli Artawan — Dibangun dengan React, Tailwind CSS, dan Anime.js.',
+    copyright: '© 2026 Juli Artawan',
     columns: [
       {
         title: 'Navigasi',

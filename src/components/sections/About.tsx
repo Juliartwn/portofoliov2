@@ -1,7 +1,8 @@
-import { useEffect, useId, useRef, type ReactNode } from 'react'
-import { animate, createScope, onScroll, stagger } from 'animejs'
+import { useId, type ReactNode } from 'react'
+import { animate, createTimeline, stagger } from 'animejs'
 import duo from '../../assets/about-duo.webp'
 import { ABOUT } from '../../data/about'
+import { useSectionEnter } from '../../hooks/useSectionEnter'
 
 const FRAME = 'M1124 196 Q1125 180 1141 182 L1498 214 Q1515 216 1513 233 L1482 680 Q1481 694 1466 694 L1088 704 Q1070 704 1072 688 Z'
 const SCREEN = 'M1134 193 L1502 226 L1471 682 L1083 692 Z'
@@ -28,7 +29,6 @@ function Plus({ x, y }: { x: number; y: number }) {
 }
 
 export function About() {
-  const root = useRef<HTMLElement>(null)
   const uid = useId().replace(/:/g, '')
   const grain: GrainIds = {
     dots: `dots-${uid}`,
@@ -37,12 +37,8 @@ export function About() {
     title: `title-${uid}`,
   }
 
-  useEffect(() => {
-    const scope = createScope({
-      root,
-      mediaQueries: { reduceMotion: '(prefers-reduced-motion: reduce)' },
-    }).add((self) => {
-      if (self?.matches.reduceMotion) return
+  const root = useSectionEnter<HTMLElement>({
+    onReady: (el) => {
       animate('[data-twinkle]', {
         scale: [0.7, 1.15],
         rotate: [-8, 8],
@@ -53,61 +49,94 @@ export function About() {
         alternate: true,
       })
 
-      const el = root.current
-      if (!el) return
+      for (const node of el.querySelectorAll<SVGElement | HTMLElement>(
+        '[data-about-art], [data-about-badge-l], [data-about-badge-r], [data-about-title], [data-about-copy], [data-about-scribble]',
+      )) {
+        node.style.opacity = '0'
+      }
+    },
+    onEnter: () => {
+      const tl = createTimeline()
 
-      const scrollOpt = () =>
-        onScroll({
-          target: el,
-          enter: 'bottom top',
-          leave: 'top bottom',
-          sync: 0.25,
-        })
-
-      animate('[data-about-art]', {
-        translateY: [34, -22],
-        ease: 'linear',
-        autoplay: scrollOpt(),
+      tl.add('[data-about-title]', {
+        opacity: [0, 1],
+        translateY: [28, 0],
+        scale: [0.95, 1],
+        duration: 500,
+        delay: stagger(90),
+        ease: 'outBack(1.3)',
       })
 
-      animate('[data-about-badge-l]', {
-        translateY: [38, -42],
-        rotate: [-8, 6],
-        ease: 'linear',
-        autoplay: scrollOpt(),
-      })
+      tl.add(
+        '[data-about-art]',
+        {
+          opacity: [0, 1],
+          translateY: [38, 0],
+          scale: [0.94, 1],
+          duration: 580,
+          ease: 'outBack(1.25)',
+        },
+        120,
+      )
 
-      animate('[data-about-badge-r]', {
-        translateY: [48, -36],
-        rotate: [6, -6],
-        ease: 'linear',
-        autoplay: scrollOpt(),
-      })
+      tl.add(
+        '[data-about-badge-l]',
+        {
+          opacity: [0, 1],
+          translateX: [-24, 0],
+          translateY: [14, 0],
+          rotate: [-10, 0],
+          duration: 460,
+          delay: stagger(80),
+          ease: 'outBack(1.5)',
+        },
+        240,
+      )
 
-      animate('[data-about-title]', {
-        translateY: [28, -16],
-        rotate: [2, -2],
-        ease: 'linear',
-        autoplay: scrollOpt(),
-      })
+      tl.add(
+        '[data-about-badge-r]',
+        {
+          opacity: [0, 1],
+          translateX: [24, 0],
+          translateY: [14, 0],
+          rotate: [10, 0],
+          duration: 460,
+          delay: stagger(80),
+          ease: 'outBack(1.5)',
+        },
+        280,
+      )
 
-      animate('[data-about-copy]', {
-        translateY: [32, -8],
-        ease: 'linear',
-        autoplay: scrollOpt(),
-      })
-    })
-    return () => {
-      scope.revert()
-    }
-  }, [])
+      tl.add(
+        '[data-about-copy]',
+        {
+          opacity: [0, 1],
+          translateY: [20, 0],
+          duration: 460,
+          ease: 'outQuad',
+        },
+        260,
+      )
+
+      tl.add(
+        '[data-about-scribble]',
+        {
+          opacity: [0, 1],
+          translateX: [-16, 0],
+          duration: 420,
+          ease: 'outQuad',
+        },
+        400,
+      )
+    },
+  })
 
   return (
-    <section id="tentang" ref={root} className="relative overflow-hidden bg-canvas text-ink">
+    <section id="tentang" ref={root} className="relative overflow-x-clip bg-canvas text-ink">
 
-      <div className="relative mx-auto grid max-w-[1280px] items-center gap-8 px-4 py-8 sm:px-6 md:grid-cols-[85fr_83fr] md:py-24">
+      <div className="relative mx-auto grid max-w-[1280px] items-center gap-8 px-4 py-12 sm:px-6 md:grid-cols-[85fr_83fr] md:py-24">
         {/* Foto di dalam jendela + maskot */}
-        <svg viewBox="925 140 850 600" role="img" aria-label={ABOUT.photoAlt} className="order-2 mx-auto block h-auto w-full max-w-[560px] md:order-none md:max-w-none">
+        <svg viewBox="905 125 895 635" role="img" aria-label={ABOUT.photoAlt} className="order-2 mx-auto block h-auto w-full max-w-[560px] md:order-none md:max-w-none">
           <defs>
             {/* Titik mengikuti warna bentuk aslinya */}
             <filter id={grain.dots} x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
@@ -217,16 +246,18 @@ export function About() {
 
         <div>
           <h2 className="sr-only">About me: kenalan dulu</h2>
-          <svg aria-hidden="true" viewBox="780 155 830 450" className="hidden h-auto w-full md:block">
+          <svg aria-hidden="true" viewBox="765 135 875 495" className="hidden h-auto w-full md:block">
             <g transform="translate(896 200) rotate(-5)">
-              <rect x="-104" y="-25" width="218" height="64" rx="14" className="fill-primary" />
-              <rect x="-110" y="-32" width="218" height="64" rx="14" className="fill-paper stroke-ink" strokeWidth="6" />
-              <Grain ids={grain} opacity={0.2}>
-                <rect x="-110" y="-32" width="218" height="64" rx="14" className="fill-forest" />
-              </Grain>
-              <text x="-1" y="12" textAnchor="middle" fontSize="33" fontWeight="800" className="fill-ink font-sans">
-                {ABOUT.badge}
-              </text>
+              <g data-about-badge-l style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+                <rect x="-104" y="-25" width="218" height="64" rx="14" className="fill-primary" />
+                <rect x="-110" y="-32" width="218" height="64" rx="14" className="fill-paper stroke-ink" strokeWidth="6" />
+                <Grain ids={grain} opacity={0.2}>
+                  <rect x="-110" y="-32" width="218" height="64" rx="14" className="fill-forest" />
+                </Grain>
+                <text x="-1" y="12" textAnchor="middle" fontSize="33" fontWeight="800" className="fill-ink font-sans">
+                  {ABOUT.badge}
+                </text>
+              </g>
             </g>
 
             {[
@@ -255,13 +286,15 @@ export function About() {
           </svg>
 
           {/* Judul versi HP: disusun di tengah */}
-          <svg aria-hidden="true" viewBox="100 790 824 440" className="mx-auto block h-auto w-full max-w-[480px] md:hidden">
+          <svg aria-hidden="true" viewBox="85 770 860 475" className="mx-auto block h-auto w-full max-w-[480px] md:hidden">
             <g transform="translate(512 838) rotate(-2)">
-              <rect x="-138" y="-28" width="296" height="76" rx="16" className="fill-primary" />
-              <rect x="-148" y="-38" width="296" height="76" rx="16" className="fill-paper stroke-ink" strokeWidth="6" />
-              <text y="15" textAnchor="middle" fontSize="42" fontWeight="800" className="fill-ink font-sans">
-                {ABOUT.badge}
-              </text>
+              <g data-about-badge-l style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+                <rect x="-138" y="-28" width="296" height="76" rx="16" className="fill-primary" />
+                <rect x="-148" y="-38" width="296" height="76" rx="16" className="fill-paper stroke-ink" strokeWidth="6" />
+                <text y="15" textAnchor="middle" fontSize="42" fontWeight="800" className="fill-ink font-sans">
+                  {ABOUT.badge}
+                </text>
+              </g>
             </g>
             {[
               { transform: 'translate(136 1062) rotate(-3)', size: 190, length: 764, text: ABOUT.title[0] },
@@ -292,7 +325,7 @@ export function About() {
           <p data-about-copy className="mx-auto mt-4 max-w-[34ch] text-center md:mx-0 md:text-left text-lg leading-relaxed text-muted md:ml-[14%] md:text-[1.35rem]">
             {ABOUT.text}
           </p>
-          <svg aria-hidden="true" viewBox="955 732 290 60" className="mx-auto mt-5 block w-52 md:mx-0 md:ml-[18%] fill-none stroke-primary">
+          <svg data-about-scribble aria-hidden="true" viewBox="955 725 290 70" className="mx-auto mt-5 block w-52 md:mx-0 md:ml-[18%] fill-none stroke-primary">
             <path d="M965 775 C1050 748 1150 738 1228 740 L1025 782 C1080 766 1130 765 1175 768"
               strokeWidth="11" strokeLinecap="round" strokeLinejoin="round" />
           </svg>

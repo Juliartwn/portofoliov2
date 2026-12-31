@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { animate, createScope, onScroll } from 'animejs'
-import monkeyPeekUp from '../../assets/monkey-peek-up.png'
+import monkeyPeekBody from '../../assets/monkey-peek-body.png'
+import monkeyPeekHands from '../../assets/monkey-peek-hands.png'
 import { SITE } from '../../data/site'
 import { Button } from '../ui/Button'
 
@@ -51,11 +52,11 @@ export function Closer() {
         }),
       })
 
-      // Peeking monkey rises from behind the banner edge as you scroll into Closer
+      // Peeking monkey body rises from behind the banner edge as you scroll into Closer
       animate('[data-closer-peek]', {
-        translateY: ['76%', '0%'],
+        translateY: ['86%', '0%'],
         rotate: [-4, 0],
-        scale: [0.94, 1],
+        scale: [0.95, 1],
         ease: 'outQuad',
         autoplay: onScroll({
           target: cardEl,
@@ -65,15 +66,16 @@ export function Closer() {
         }),
       })
 
-      // Front fingers fold neatly onto the top border right as the monkey lands
-      animate('[data-closer-fingers]', {
+      // Separate full hands grip down cleanly onto the top border as the monkey lands
+      animate('[data-closer-hands]', {
         opacity: [0, 1],
-        translateY: [-8, 0],
+        translateY: [-12, 0],
+        scale: [0.92, 1],
         ease: 'outQuad',
         autoplay: onScroll({
           target: cardEl,
-          enter: 'center+=160 center',
-          leave: 'center+=90 center',
+          enter: 'center+=170 center',
+          leave: 'center+=85 center',
           sync: 0.18,
         }),
       })
@@ -88,7 +90,7 @@ export function Closer() {
     <section
       ref={sectionRef}
       aria-label="Ajakan kolaborasi"
-      className="relative overflow-hidden bg-canvas pt-24 pb-20 md:pt-32 md:pb-24"
+      className="relative overflow-x-clip bg-canvas pt-20 pb-20 md:pt-28 md:pb-24"
     >
       <div className="relative mx-auto max-w-[1400px] px-4 text-center">
         <p
@@ -116,18 +118,18 @@ export function Closer() {
           </span>
         </p>
 
-        <div data-closer-banner-drift className="relative z-10 mx-auto mt-4 max-w-xl sm:mt-2 md:-mt-4">
+        <div data-closer-banner-drift className="relative z-10 mx-auto mt-6 max-w-xl sm:mt-4 md:-mt-2">
           <div data-closer-card className="relative -rotate-3">
-            {/* Maskot ngintip dari belakang tepi atas banner (terpotong rapi di garis tepi banner) */}
-            <div className="pointer-events-none absolute inset-x-0 bottom-[calc(100%-3px)] z-0 flex h-[170px] items-end justify-center overflow-hidden sm:h-[200px] md:h-[224px]">
+            {/* Layer 1: Karakter monyet terpisah di belakang banner (terpotong rapi di tepi atas kartu) */}
+            <div className="pointer-events-none absolute inset-x-0 bottom-[calc(100%-3px)] z-0 flex h-[220px] items-end justify-center overflow-hidden sm:h-[250px] md:h-[280px]">
               <div
                 data-closer-peek
-                className="relative -mb-[10.06%] w-[150px] origin-bottom sm:w-[176px] md:w-[200px]"
-                style={{ aspectRatio: '560 / 569' }}
+                className="relative -mb-[50px] w-[152px] origin-bottom sm:-mb-[56px] sm:w-[172px] md:-mb-[64px] md:w-[192px]"
+                style={{ aspectRatio: '520 / 604' }}
               >
                 <img
-                  src={monkeyPeekUp}
-                  alt="Maskot monyet mengintip sambil memegang tepi spanduk penutup"
+                  src={monkeyPeekBody}
+                  alt="Maskot monyet mengintip dari balik spanduk penutup"
                   draggable={false}
                   className="block h-full w-full object-contain select-none"
                 />
@@ -135,7 +137,7 @@ export function Closer() {
             </div>
 
             {/* Banner utama */}
-            <div className="relative z-10 rounded-2xl border-[3px] border-ink bg-lime px-5 pt-7 pb-10 shadow-panel md:px-8 md:pt-8 md:pb-11">
+            <div className="relative z-10 rounded-2xl border-[3px] border-ink bg-lime px-5 pt-8 pb-10 shadow-panel md:px-8 md:pt-9 md:pb-11">
               <p className="text-sm font-extrabold text-ink md:text-base">
                 {SITE.closer.bannerText}
               </p>
@@ -150,22 +152,21 @@ export function Closer() {
               </div>
             </div>
 
-            {/* Lapisan ujung jari di depan border atas banner */}
+            {/* Layer 2: Sepasang tangan penuh terpisah di depan tepi atas banner */}
             <div
-              data-closer-fingers
               aria-hidden="true"
               className="pointer-events-none absolute inset-x-0 top-0 z-20 flex justify-center"
             >
               <div
-                className="relative w-[150px] -translate-y-[89.94%] sm:w-[176px] md:w-[200px]"
-                style={{ aspectRatio: '560 / 569' }}
+                data-closer-hands
+                className="relative w-[138px] -translate-y-[42%] origin-center sm:w-[156px] md:w-[176px]"
+                style={{ aspectRatio: '520 / 143' }}
               >
                 <img
-                  src={monkeyPeekUp}
+                  src={monkeyPeekHands}
                   alt=""
                   draggable={false}
                   className="block h-full w-full object-contain select-none"
-                  style={{ clipPath: 'inset(89.5% 0 0 0)' }}
                 />
               </div>
             </div>

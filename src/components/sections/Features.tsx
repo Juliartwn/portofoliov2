@@ -1,9 +1,8 @@
-import { useEffect, useId, type ReactNode } from 'react'
-import { animate, createScope, onScroll, stagger } from 'animejs'
+import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { animate, createScope, createTimeline, stagger } from 'animejs'
 import { ArrowUpRight, Code2 } from 'lucide-react'
 import { PROJECTS } from '../../data/projects'
 import { SITE } from '../../data/site'
-import { useReveal } from '../../hooks/useReveal'
 import waveArt from '../../assets/projects-wave.webp'
 import { Button } from '../ui/Button'
 import { MonkeyMascot, type MonkeyPose } from '../ui/MonkeyMascot'
@@ -43,7 +42,7 @@ function Card({ x, y, w, h, rotate, fill, ids, children }: {
 function Headline({ ids, mobile = false }: { ids: Ids; mobile?: boolean }) {
   const title = { fontSize: 175, textLength: 925, lengthAdjust: 'spacingAndGlyphs' } as const
   return (
-    <svg aria-hidden="true" viewBox={mobile ? '225 50 1085 400' : '30 50 1485 445'}
+    <svg aria-hidden="true" viewBox={mobile ? '200 25 1135 445' : '-10 20 1565 505'}
       className={mobile ? 'block h-auto w-full md:hidden' : 'hidden h-auto w-full md:block'}>
       <g transform="translate(308 330) rotate(-4.6)" className="font-display">
         <g data-feat-title style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
@@ -66,7 +65,9 @@ function Headline({ ids, mobile = false }: { ids: Ids; mobile?: boolean }) {
         </g>
       </g>
 
-      <image href={waveArt} x="230" y="50" width="240" height="184" pointerEvents="none" />
+      <g data-feat-wave style={{ transformBox: 'fill-box', transformOrigin: 'center bottom' }}>
+        <image href={waveArt} x="230" y="50" width="240" height="184" pointerEvents="none" />
+      </g>
 
       <g pointerEvents="none" fill="none" className="stroke-primary" strokeWidth="10" strokeLinecap="round">
         <path d="M486 122 L498 104 M495 137 L518 123 M498 152 L521 150" />
@@ -118,7 +119,7 @@ function Headline({ ids, mobile = false }: { ids: Ids; mobile?: boolean }) {
 }
 
 export function Features() {
-  const sectionRef = useReveal<HTMLElement>()
+  const sectionRef = useRef<HTMLElement>(null)
   const uid = useId().replace(/:/g, '')
   const dots = `dots-${uid}`
   const fade = `fade-${uid}`
@@ -126,11 +127,17 @@ export function Features() {
   const ids: Ids = { dots, fade, titleMask }
 
   useEffect(() => {
+    const el = sectionRef.current
+    if (!el) return
+
+    const observers: IntersectionObserver[] = []
+
     const scope = createScope({
       root: sectionRef,
       mediaQueries: { reduceMotion: '(prefers-reduced-motion: reduce)' },
     }).add((self) => {
       if (self?.matches.reduceMotion) return
+
       animate('[data-twinkle]', {
         scale: [0.7, 1.15],
         rotate: [-8, 8],
@@ -141,89 +148,173 @@ export function Features() {
         alternate: true,
       })
 
-      const el = sectionRef.current
-      if (!el) return
+      const observeOnce = (target: HTMLElement, onEnter: () => void) => {
+        let triggered = false
+        const fire = () => {
+          if (triggered) return
+          triggered = true
+          onEnter()
+        }
+        if (target.getBoundingClientRect().top < window.innerHeight * 0.94) {
+          fire()
+          return
+        }
+        const obs = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting || entry.boundingClientRect.top < window.innerHeight * 0.94) {
+                obs.disconnect()
+                fire()
+                break
+              }
+            }
+          },
+          { threshold: 0.08, rootMargin: '0px 0px -6% 0px' },
+        )
+        obs.observe(target)
+        observers.push(obs)
+      }
 
+      // Poster heading entrance
       const headingEl = el.querySelector<HTMLElement>('[data-feat-heading]')
       if (headingEl) {
-        const headingScroll = () =>
-          onScroll({
-            target: headingEl,
-            enter: 'bottom top',
-            leave: 'top bottom',
-            sync: 0.25,
+        const stageTargets = headingEl.querySelectorAll<SVGElement | HTMLElement>(
+          '[data-feat-title], [data-feat-sub], [data-feat-wave], [data-feat-sticker-l], [data-feat-sticker-r], [data-feat-intro]',
+        )
+        for (const node of stageTargets) {
+          node.style.opacity = '0'
+        }
+
+        observeOnce(headingEl, () => {
+          const tl = createTimeline()
+          tl.add(headingEl.querySelectorAll('[data-feat-title]'), {
+            opacity: [0, 1],
+            translateY: [32, 0],
+            scale: [0.94, 1],
+            duration: 520,
+            ease: 'outBack(1.3)',
           })
-
-        animate('[data-feat-title]', {
-          rotate: [3, -2],
-          translateY: [22, -16],
-          ease: 'linear',
-          autoplay: headingScroll(),
-        })
-
-        animate('[data-feat-sub]', {
-          translateX: [-24, 20],
-          rotate: [-2, 2],
-          ease: 'linear',
-          autoplay: headingScroll(),
-        })
-
-        animate('[data-feat-sticker-l]', {
-          translateY: [38, -42],
-          translateX: [-16, 10],
-          rotate: [-8, 6],
-          ease: 'linear',
-          autoplay: headingScroll(),
-        })
-
-        animate('[data-feat-sticker-r]', {
-          translateY: [48, -36],
-          translateX: [16, -10],
-          rotate: [8, -6],
-          ease: 'linear',
-          autoplay: headingScroll(),
+          tl.add(
+            headingEl.querySelectorAll('[data-feat-sub]'),
+            {
+              opacity: [0, 1],
+              translateY: [22, 0],
+              scale: [0.92, 1],
+              duration: 460,
+              ease: 'outBack(1.45)',
+            },
+            140,
+          )
+          tl.add(
+            headingEl.querySelectorAll('[data-feat-wave]'),
+            {
+              opacity: [0, 1],
+              translateY: [26, 0],
+              scale: [0.82, 1],
+              duration: 480,
+              ease: 'outBack(1.55)',
+            },
+            180,
+          )
+          tl.add(
+            headingEl.querySelectorAll('[data-feat-sticker-l]'),
+            {
+              opacity: [0, 1],
+              translateX: [-28, 0],
+              rotate: [-10, 0],
+              duration: 460,
+              delay: stagger(80),
+              ease: 'outBack(1.5)',
+            },
+            240,
+          )
+          tl.add(
+            headingEl.querySelectorAll('[data-feat-sticker-r]'),
+            {
+              opacity: [0, 1],
+              translateX: [28, 0],
+              rotate: [10, 0],
+              duration: 460,
+              delay: stagger(80),
+              ease: 'outBack(1.5)',
+            },
+            280,
+          )
+          tl.add(
+            headingEl.querySelectorAll('[data-feat-intro]'),
+            {
+              opacity: [0, 1],
+              translateY: [18, 0],
+              duration: 440,
+              ease: 'outQuad',
+            },
+            300,
+          )
         })
       }
 
+      // Each project row animates freshly when entering the viewport
       const projectCards = el.querySelectorAll<HTMLElement>('[data-project-row]')
       projectCards.forEach((row, idx) => {
         const dir = idx % 2 === 0 ? -1 : 1
-        const mascot = row.querySelector<HTMLElement>('[data-project-monkey]')
         const frame = row.querySelector<HTMLElement>('[data-project-frame]')
+        const mascot = row.querySelector<HTMLElement>('[data-project-monkey]')
+        const textItems = row.querySelectorAll<HTMLElement>('[data-project-text]')
 
-        if (mascot) {
-          animate(mascot, {
-            translateY: [34, -26],
-            rotate: [dir * -6, dir * 5],
-            ease: 'linear',
-            autoplay: onScroll({
-              target: row,
-              enter: 'bottom top',
-              leave: 'top bottom',
-              sync: 0.25,
-            }),
-          })
+        if (frame) frame.style.opacity = '0'
+        if (mascot) mascot.style.opacity = '0'
+        for (const t of textItems) {
+          t.style.opacity = '0'
         }
 
-        if (frame) {
-          animate(frame, {
-            translateY: [28, -14],
-            rotate: [dir * 1.4, dir * -1.2],
-            ease: 'linear',
-            autoplay: onScroll({
-              target: row,
-              enter: 'bottom top',
-              leave: 'center center',
-              sync: 0.25,
-            }),
-          })
-        }
+        observeOnce(row, () => {
+          const tl = createTimeline()
+          if (frame) {
+            tl.add(frame, {
+              opacity: [0, 1],
+              translateX: [dir * 38, 0],
+              translateY: [20, 0],
+              rotate: [dir * 2.5, 0],
+              duration: 560,
+              ease: 'outBack(1.25)',
+            })
+          }
+          if (mascot) {
+            tl.add(
+              mascot,
+              {
+                opacity: [0, 1],
+                translateY: [34, 0],
+                scale: [0.8, 1],
+                rotate: [dir * -10, 0],
+                duration: 520,
+                ease: 'outBack(1.7)',
+              },
+              220,
+            )
+          }
+          if (textItems.length > 0) {
+            tl.add(
+              textItems,
+              {
+                opacity: [0, 1],
+                translateY: [18, 0],
+                duration: 420,
+                delay: stagger(70),
+                ease: 'outQuad',
+              },
+              140,
+            )
+          }
+        })
       })
     })
+
     return () => {
+      for (const obs of observers) obs.disconnect()
       scope.revert()
     }
-  }, [sectionRef])
+  }, [])
 
   return (
     <section
@@ -259,22 +350,22 @@ export function Features() {
       </svg>
 
       <div className="relative mx-auto max-w-[1280px] px-4 sm:px-6">
-        <div data-reveal data-feat-heading className="text-center">
+        <div data-feat-heading className="text-center">
           <h2 id="features-heading" className="sr-only">
             {SITE.features.headingTop} {SITE.features.headingSub}
           </h2>
           <Headline ids={ids} />
           <Headline ids={ids} mobile />
-          <p className="mx-auto mt-10 max-w-[60ch] md:-mt-5 text-lg leading-relaxed text-muted">{SITE.features.intro}</p>
+          <p data-feat-intro className="mx-auto mt-10 max-w-[60ch] md:-mt-5 text-lg leading-relaxed text-muted">{SITE.features.intro}</p>
         </div>
 
-        <div className="mt-10 flex flex-col gap-20 md:mt-14 md:gap-24">
+        <div className="mt-12 flex flex-col gap-24 md:mt-16 md:gap-28">
           {PROJECTS.map((project, idx) => {
             const reversed = idx % 2 === 1
             const pose = PROJECT_POSES[idx % PROJECT_POSES.length]
 
             return (
-              <article key={project.id} data-reveal data-project-row className="grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
+              <article key={project.id} data-project-row className="grid items-center gap-12 lg:grid-cols-12 lg:gap-14">
                 <div className={`relative min-w-0 lg:col-span-7 ${reversed ? 'lg:order-2' : 'lg:order-1'}`}>
                   {/* Bayangan lantai */}
                   <div aria-hidden="true" className="absolute -inset-x-6 -bottom-6 h-16 rounded-[50%] bg-lime opacity-40" />
@@ -319,20 +410,20 @@ export function Features() {
                 </div>
 
                 <div className={`min-w-0 lg:col-span-5 ${reversed ? 'lg:order-1' : 'lg:order-2'}`}>
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div data-project-text className="flex flex-wrap items-center gap-2">
                     <Tag variant={project.badgeColor}>{project.category}</Tag>
                     <span className="font-mono text-xs font-medium text-muted tabular-nums">
                       {project.year} · pribadi
                     </span>
                   </div>
 
-                  <h3 className="mt-4 font-sans text-2xl leading-[1.2] font-bold text-ink md:text-[32px]">
+                  <h3 data-project-text className="mt-4 font-sans text-2xl leading-[1.2] font-bold text-ink md:text-[32px]">
                     {project.title}
                   </h3>
 
-                  <p className="mt-4 max-w-[46ch] text-base leading-[1.6] text-muted">{project.description}</p>
+                  <p data-project-text className="mt-4 max-w-[46ch] text-base leading-[1.6] text-muted">{project.description}</p>
 
-                  <div className="mt-5 flex flex-wrap gap-2.5">
+                  <div data-project-text className="mt-5 flex flex-wrap gap-2.5">
                     {project.tools.map((tool) => (
                       <span key={tool}
                         className="rounded-full border-2 border-ink/25 bg-paper px-4 py-1.5 text-xs font-bold text-ink">
@@ -341,7 +432,7 @@ export function Features() {
                     ))}
                   </div>
 
-                  <div className="mt-7 flex flex-wrap items-center gap-3">
+                  <div data-project-text className="mt-7 flex flex-wrap items-center gap-3">
                     <Button href={project.ctaUrl} target="_blank" rel="noreferrer">
                       {project.ctaLabel}
                       <ArrowUpRight className="h-4 w-4" strokeWidth={2.2} />

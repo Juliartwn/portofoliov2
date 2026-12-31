@@ -1,8 +1,9 @@
-import { useEffect, useId, useRef, type ReactNode } from 'react'
-import { animate, createScope, onScroll, stagger } from 'animejs'
+import { useId, type ReactNode } from 'react'
+import { animate, createTimeline, stagger } from 'animejs'
 import { Mail } from 'lucide-react'
 import monkey from '../../assets/contact-monkey.webp'
 import { SITE } from '../../data/site'
+import { useSectionEnter } from '../../hooks/useSectionEnter'
 import { Button } from '../ui/Button'
 
 const SOCIALS = [
@@ -61,18 +62,20 @@ function TitleArt({ ids, mobile = false }: { ids: GrainIds; mobile?: boolean }) 
     { transform: 'translate(250 459) rotate(-6)', size: 132, length: 590, text: 'NGOBROL!' },
   ]
   return (
-    <svg aria-hidden="true" viewBox={mobile ? '225 80 640 405' : '120 120 730 355'}
+    <svg aria-hidden="true" viewBox={mobile ? '200 60 700 450' : '90 95 795 420'}
       className={mobile ? 'mx-auto block h-auto w-full max-w-[480px] lg:hidden' : 'hidden h-auto w-full lg:block'}>
       <g transform={mobile ? 'translate(245 -34)' : undefined} className="stroke-primary" strokeWidth="14" strokeLinecap="round">
         <path d="M184 162 L203 201 M144 176 L181 214 M131 229 L178 239" />
       </g>
       <g transform={`translate(${mobile ? 560 : 333} ${mobile ? 140 : 172}) rotate(-9)`}>
-        <rect x="-90" y="-34" width="190" height="76" rx="16" className="fill-ink" />
-        <rect x="-95" y="-39" width="190" height="76" rx="16" className="fill-paper stroke-ink" strokeWidth="5" />
-        <Grain ids={ids} fade>
-          <rect x="-95" y="-39" width="190" height="76" rx="16" className="fill-forest" />
-        </Grain>
-        <text y="12" textAnchor="middle" fontSize="35" fontWeight="800" className="fill-ink font-sans">KONTAK</text>
+        <g data-contact-badge style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+          <rect x="-90" y="-34" width="190" height="76" rx="16" className="fill-ink" />
+          <rect x="-95" y="-39" width="190" height="76" rx="16" className="fill-paper stroke-ink" strokeWidth="5" />
+          <Grain ids={ids} fade>
+            <rect x="-95" y="-39" width="190" height="76" rx="16" className="fill-forest" />
+          </Grain>
+          <text y="12" textAnchor="middle" fontSize="35" fontWeight="800" className="fill-ink font-sans">KONTAK</text>
+        </g>
       </g>
       {lines.map((t) => (
         <g key={t.text} transform={t.transform} className="font-display">
@@ -99,16 +102,11 @@ function TitleArt({ ids, mobile = false }: { ids: GrainIds; mobile?: boolean }) 
 }
 
 export function Contact() {
-  const sectionRef = useRef<HTMLElement>(null)
   const uid = useId().replace(/:/g, '')
   const grain: GrainIds = { dots: `dots-${uid}`, fade: `fade-${uid}`, halo: `halo-${uid}`, title: `title-${uid}` }
 
-  useEffect(() => {
-    const scope = createScope({
-      root: sectionRef,
-      mediaQueries: { reduceMotion: '(prefers-reduced-motion: reduce)' },
-    }).add((self) => {
-      if (self?.matches.reduceMotion) return
+  const sectionRef = useSectionEnter<HTMLElement>({
+    onReady: (el) => {
       animate('[data-twinkle]', {
         scale: [0.7, 1.15],
         rotate: [-8, 8],
@@ -119,56 +117,100 @@ export function Contact() {
         alternate: true,
       })
 
-      const el = sectionRef.current
-      if (!el) return
+      for (const node of el.querySelectorAll<SVGElement | HTMLElement>(
+        '[data-contact-badge], [data-contact-title], [data-contact-copy], [data-contact-monkey], [data-contact-mail], [data-contact-plane], [data-contact-window]',
+      )) {
+        node.style.opacity = '0'
+      }
+    },
+    onEnter: () => {
+      const tl = createTimeline()
 
-      const scrollOpt = () =>
-        onScroll({
-          target: el,
-          enter: 'bottom top',
-          leave: 'top bottom',
-          sync: 0.25,
-        })
-
-      animate('[data-contact-title]', {
-        translateY: [24, -14],
-        rotate: [2, -2],
-        ease: 'linear',
-        autoplay: scrollOpt(),
+      tl.add('[data-contact-badge]', {
+        opacity: [0, 1],
+        scale: [0.8, 1],
+        rotate: [-12, 0],
+        duration: 440,
+        ease: 'outBack(1.55)',
       })
 
-      animate('[data-contact-monkey]', {
-        translateY: [32, -20],
-        ease: 'linear',
-        autoplay: scrollOpt(),
-      })
+      tl.add(
+        '[data-contact-title]',
+        {
+          opacity: [0, 1],
+          translateY: [28, 0],
+          scale: [0.94, 1],
+          duration: 500,
+          delay: stagger(90),
+          ease: 'outBack(1.3)',
+        },
+        80,
+      )
 
-      animate('[data-contact-mail]', {
-        translateY: [42, -38],
-        rotate: [-8, 8],
-        ease: 'linear',
-        autoplay: scrollOpt(),
-      })
+      tl.add(
+        '[data-contact-copy]',
+        {
+          opacity: [0, 1],
+          translateY: [20, 0],
+          duration: 440,
+          delay: stagger(75),
+          ease: 'outQuad',
+        },
+        220,
+      )
 
-      animate('[data-contact-plane]', {
-        translateX: [-34, 42],
-        translateY: [28, -32],
-        rotate: [-6, 6],
-        ease: 'linear',
-        autoplay: scrollOpt(),
-      })
+      tl.add(
+        '[data-contact-monkey]',
+        {
+          opacity: [0, 1],
+          translateY: [40, 0],
+          scale: [0.92, 1],
+          duration: 600,
+          ease: 'outBack(1.35)',
+        },
+        140,
+      )
 
-      animate('[data-contact-window]', {
-        translateY: [44, -30],
-        rotate: [6, -5],
-        ease: 'linear',
-        autoplay: scrollOpt(),
-      })
-    })
-    return () => {
-      scope.revert()
-    }
-  }, [])
+      tl.add(
+        '[data-contact-mail]',
+        {
+          opacity: [0, 1],
+          scale: [0.65, 1],
+          translateY: [18, 0],
+          rotate: [-12, 0],
+          duration: 460,
+          ease: 'outBack(1.65)',
+        },
+        300,
+      )
+
+      tl.add(
+        '[data-contact-plane]',
+        {
+          opacity: [0, 1],
+          translateX: [-42, 0],
+          translateY: [28, 0],
+          rotate: [-12, 0],
+          duration: 540,
+          ease: 'outBack(1.35)',
+        },
+        360,
+      )
+
+      tl.add(
+        '[data-contact-window]',
+        {
+          opacity: [0, 1],
+          translateX: [28, 0],
+          translateY: [14, 0],
+          rotate: [10, 0],
+          duration: 480,
+          ease: 'outBack(1.5)',
+        },
+        420,
+      )
+    },
+  })
 
   return (
     <section
@@ -214,9 +256,9 @@ export function Contact() {
           <TitleArt ids={grain} mobile />
 
           <div className="text-center lg:pl-[18%] lg:text-left">
-            <p className="mx-auto mt-4 max-w-[36ch] lg:mx-0 text-lg leading-relaxed md:text-xl">{INTRO}</p>
+            <p data-contact-copy className="mx-auto mt-4 max-w-[36ch] lg:mx-0 text-lg leading-relaxed md:text-xl">{INTRO}</p>
 
-            <div className="mt-7 flex flex-col items-center gap-5 sm:flex-row sm:justify-center lg:justify-start">
+            <div data-contact-copy className="mt-7 flex flex-col items-center gap-5 sm:flex-row sm:justify-center lg:justify-start">
               <span className="relative inline-flex">
                 <Button href={`mailto:${SITE.email}`} variant="alt" size="lg">
                   <Mail className="h-5 w-5" strokeWidth={2.2} />
@@ -246,7 +288,7 @@ export function Contact() {
         </div>
 
         {/* Monyet santai di bean bag */}
-        <svg viewBox="875 170 850 610" role="img" aria-label="Maskot monyet santai di bean bag sambil main HP"
+        <svg viewBox="850 140 925 660" role="img" aria-label="Maskot monyet santai di bean bag sambil main HP"
           className="mx-auto block h-auto w-full max-w-[560px] lg:max-w-none">
           <ellipse cx="1275" cy="724" rx="400" ry="46" className="fill-lime" opacity="0.4" />
           <Grain ids={grain} opacity={0.5}>

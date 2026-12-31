@@ -1,7 +1,11 @@
 import { SITE } from '../../data/site'
 import { HeroArt } from './HeroArt'
 
-export function Hero() {
+interface HeroProps {
+  ready?: boolean
+}
+
+export function Hero({ ready = true }: HeroProps) {
   return (
     <section
       id="beranda"
@@ -11,6 +15,7 @@ export function Hero() {
         <h1 className="sr-only">{SITE.hero.accessibleHeading}</h1>
 
         <HeroArt
+          ready={ready}
           label={SITE.hero.imageAlt}
           primary={{ href: '#karya', label: SITE.hero.primaryCta }}
           secondary={{ href: '#kontak', label: SITE.hero.secondaryCta }}

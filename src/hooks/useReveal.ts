@@ -1,52 +1,72 @@
 import { useEffect, useRef } from 'react'
-import { animate, createScope, onScroll, stagger } from 'animejs'
+import { animate, createScope, stagger } from 'animejs'
 
+/**
+ * Reveals children marked `[data-reveal]` once when the section enters the viewport.
+ * Respects `prefers-reduced-motion` and keeps content visible if JS doesn't run.
+ */
 export function useReveal<T extends HTMLElement>() {
   const root = useRef<T>(null)
 
   useEffect(() => {
+    const el = root.current
+    if (!el) return
+
+    let observer: IntersectionObserver | null = null
+    let revealed = false
+
     const scope = createScope({
       root,
       mediaQueries: { reduceMotion: '(prefers-reduced-motion: reduce)' },
     }).add((self) => {
       if (self?.matches.reduceMotion) return
 
-      const el = root.current
-      if (!el) return
-
-      if (el.getBoundingClientRect().top < window.innerHeight * 0.94) return
-
       const targets = el.querySelectorAll<HTMLElement>('[data-reveal]')
       if (targets.length === 0) return
 
-      animate(targets, {
-        opacity: [0, 1],
-        translateY: [20, 0],
-        duration: 500,
-        delay: stagger(80),
-        ease: 'outQuad',
-        autoplay: onScroll({
-          target: el,
-          enter: 'bottom-=40 top',
-        }),
-      })
+      const rect = el.getBoundingClientRect()
+      const alreadyVisible = rect.top < window.innerHeight * 0.94
+
+      const play = () => {
+        if (revealed) return
+        revealed = true
+        observer?.disconnect()
+        animate(targets, {
+          opacity: [0, 1],
+          translateY: [24, 0],
+          duration: 540,
+          delay: stagger(90),
+          ease: 'outQuad',
+        })
+      }
+
+      if (alreadyVisible) {
+        play()
+        return
+      }
+
+      // Stage hidden only after JS confirms we'll observe this section
+      for (const node of targets) {
+        node.style.opacity = '0'
+      }
+
+      observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting || entry.boundingClientRect.top < window.innerHeight * 0.94) {
+              play()
+              break
+            }
+          }
+        },
+        { threshold: 0.06, rootMargin: '0px 0px -6% 0px' },
+      )
+
+      observer.observe(el)
     })
 
-    const handleScroll = () => {
-      const el = root.current
-      if (!el) return
-      if (el.getBoundingClientRect().bottom < window.innerHeight * 0.92) {
-        for (const node of el.querySelectorAll<HTMLElement>('[data-reveal]')) {
-          node.style.opacity = '1'
-          node.style.transform = 'none'
-        }
-      }
-    }
-
-    window.addEventListener('scroll', handleScroll, { passive: true })
-
     return () => {
-      window.removeEventListener('scroll', handleScroll)
+      observer?.disconnect()
       scope.revert()
     }
   }, [])

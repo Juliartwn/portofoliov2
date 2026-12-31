@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { animate, createScope } from 'animejs'
 import { Menu, X } from 'lucide-react'
 import { SITE } from '../../data/site'
 import { useActiveSection } from '../../hooks/useActiveSection'
@@ -6,9 +7,33 @@ import { Button } from '../ui/Button'
 
 const SECTION_IDS = SITE.nav.map((item) => item.id)
 
-export function Nav() {
+interface NavProps {
+  ready?: boolean
+}
+
+export function Nav({ ready = true }: NavProps) {
   const [menuOpen, setMenuOpen] = useState(false)
   const activeId = useActiveSection(SECTION_IDS)
+  const headerRef = useRef<HTMLElement>(null)
+
+  useEffect(() => {
+    if (!ready) return
+    const scope = createScope({
+      root: headerRef,
+      mediaQueries: { reduceMotion: '(prefers-reduced-motion: reduce)' },
+    }).add((self) => {
+      if (self?.matches.reduceMotion) return
+      animate('[data-nav-inner]', {
+        opacity: [0, 1],
+        translateY: [-14, 0],
+        duration: 460,
+        ease: 'outQuad',
+      })
+    })
+    return () => {
+      scope.revert()
+    }
+  }, [ready])
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
@@ -19,8 +44,8 @@ export function Nav() {
   }, [])
 
   return (
-    <header className="sticky top-0 z-[100] border-b-2 border-ink bg-canvas/95 backdrop-blur-sm">
-      <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-4 px-6">
+    <header ref={headerRef} className="sticky top-0 z-[100] border-b-2 border-ink bg-canvas/95 backdrop-blur-sm">
+      <div data-nav-inner className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-4 px-6">
         <a
           href="#beranda"
           className="inline-flex items-center gap-2 font-display text-xl tracking-wide text-ink uppercase transition-opacity duration-150 hover:opacity-80"

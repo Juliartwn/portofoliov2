@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react'
-import { animate, createScope, onScroll, stagger } from 'animejs'
+import { animate, createScope, createTimeline, stagger } from 'animejs'
 import duo from '../../assets/hero-duo.webp'
 
 const TAGLINE = ['Turning ideas into', 'engaging digital', 'experiences.']
@@ -166,11 +166,23 @@ function Checklist({ grain }: { grain: GrainIds }) {
 
 type Cta = { href: string; label: string }
 
-export function HeroArt({ label, primary, secondary }: { label: string; primary: Cta; secondary: Cta }) {
+export function HeroArt({
+  label,
+  primary,
+  secondary,
+  ready = true,
+}: {
+  label: string
+  primary: Cta
+  secondary: Cta
+  ready?: boolean
+}) {
   const root = useRef<HTMLDivElement>(null)
+  const hasPlayed = useRef(false)
   const uid = useId().replace(/:/g, '')
   const grain: GrainIds = { dots: `dots-${uid}`, fade: `fade-${uid}`, title: `title-${uid}` }
 
+  // Stage elements before loader exits (only when JS runs and motion is allowed)
   useEffect(() => {
     const scope = createScope({
       root,
@@ -188,73 +200,139 @@ export function HeroArt({ label, primary, secondary }: { label: string; primary:
         alternate: true,
       })
 
-      const el = root.current
-      if (!el) return
-
-      const scrollOpt = () =>
-        onScroll({
-          target: el,
-          enter: 'top top',
-          leave: 'top bottom',
-          sync: 0.25,
-        })
-
-      animate('[data-hero-title]', {
-        translateY: [0, 46],
-        rotate: [0, -1.8],
-        ease: 'linear',
-        autoplay: scrollOpt(),
-      })
-
-      animate('[data-hero-duo]', {
-        translateY: [0, -24],
-        scale: [1, 1.03],
-        ease: 'linear',
-        autoplay: scrollOpt(),
-      })
-
-      animate('[data-hero-float-left]', {
-        translateY: [0, -56],
-        translateX: [0, -24],
-        rotate: [0, -6],
-        ease: 'linear',
-        autoplay: scrollOpt(),
-      })
-
-      animate('[data-hero-float-right]', {
-        translateY: [0, -48],
-        translateX: [0, 22],
-        rotate: [0, 6],
-        ease: 'linear',
-        autoplay: scrollOpt(),
-      })
-
-      animate('[data-hero-float-fast]', {
-        translateY: [0, -78],
-        rotate: [0, 10],
-        ease: 'linear',
-        autoplay: scrollOpt(),
-      })
-
-      animate('[data-hero-sticker-l]', {
-        translateY: [0, 28],
-        rotate: [0, 4],
-        ease: 'linear',
-        autoplay: scrollOpt(),
-      })
-
-      animate('[data-hero-sticker-r]', {
-        translateY: [0, 34],
-        rotate: [0, -4],
-        ease: 'linear',
-        autoplay: scrollOpt(),
-      })
+      if (!ready && !hasPlayed.current) {
+        const el = root.current
+        if (!el) return
+        const targets = el.querySelectorAll<SVGElement | HTMLElement>(
+          '[data-hero-title], [data-hero-duo], [data-hero-float-left], [data-hero-float-right], [data-hero-float-fast], [data-hero-sticker-l], [data-hero-sticker-r]',
+        )
+        for (const node of targets) {
+          node.style.opacity = '0'
+        }
+      }
     })
 
     return () => {
       scope.revert()
     }
-  }, [])
+  }, [ready])
+
+  // Play crisp poster entrance choreography once loading screen lifts
+  useEffect(() => {
+    if (!ready || hasPlayed.current) return
+
+    const scope = createScope({
+      root,
+      mediaQueries: { reduceMotion: '(prefers-reduced-motion: reduce)' },
+    }).add((self) => {
+      if (self?.matches.reduceMotion) {
+        const el = root.current
+        if (el) {
+          for (const node of el.querySelectorAll<SVGElement | HTMLElement>(
+            '[data-hero-title], [data-hero-duo], [data-hero-float-left], [data-hero-float-right], [data-hero-float-fast], [data-hero-sticker-l], [data-hero-sticker-r]',
+          )) {
+            node.style.opacity = ''
+          }
+        }
+        return
+      }
+
+      hasPlayed.current = true
+
+      const tl = createTimeline()
+
+      tl.add('[data-hero-title]', {
+        opacity: [0, 1],
+        translateY: [-42, 0],
+        scale: [0.94, 1],
+        duration: 580,
+        ease: 'outBack(1.4)',
+      })
+
+      tl.add(
+        '[data-hero-duo]',
+        {
+          opacity: [0, 1],
+          translateY: [48, 0],
+          scale: [0.92, 1],
+          duration: 640,
+          ease: 'outBack(1.25)',
+        },
+        140,
+      )
+
+      tl.add(
+        '[data-hero-float-left]',
+        {
+          opacity: [0, 1],
+          translateX: [-34, 0],
+          translateY: [18, 0],
+          rotate: [-8, 0],
+          duration: 520,
+          delay: stagger(75),
+          ease: 'outBack(1.45)',
+        },
+        240,
+      )
+
+      tl.add(
+        '[data-hero-float-right]',
+        {
+          opacity: [0, 1],
+          translateX: [34, 0],
+          translateY: [18, 0],
+          rotate: [8, 0],
+          duration: 520,
+          delay: stagger(75),
+          ease: 'outBack(1.45)',
+        },
+        280,
+      )
+
+      tl.add(
+        '[data-hero-float-fast]',
+        {
+          opacity: [0, 1],
+          scale: [0.75, 1],
+          translateY: [22, 0],
+          duration: 460,
+          delay: stagger(70),
+          ease: 'outBack(1.6)',
+        },
+        360,
+      )
+
+      tl.add(
+        '[data-hero-sticker-l]',
+        {
+          opacity: [0, 1],
+          translateY: [28, 0],
+          rotate: [-10, 0],
+          scale: [0.85, 1],
+          duration: 460,
+          ease: 'outBack(1.6)',
+        },
+        440,
+      )
+
+      tl.add(
+        '[data-hero-sticker-r]',
+        {
+          opacity: [0, 1],
+          translateY: [28, 0],
+          rotate: [10, 0],
+          scale: [0.85, 1],
+          duration: 460,
+          ease: 'outBack(1.6)',
+        },
+        500,
+      )
+    })
+
+    return () => {
+      scope.revert()
+    }
+  }, [ready])
 
   return (
     <div ref={root}>
@@ -304,7 +382,7 @@ export function HeroArt({ label, primary, secondary }: { label: string; primary:
       </svg>
 
       {/* Desktop */}
-      <svg viewBox="0 0 1672 941" className="hidden h-auto w-full md:block">
+      <svg viewBox="-20 -10 1712 965" className="hidden h-auto w-full md:block">
         {/* Judul: textLength mengunci lebarnya, jadi posisinya sama di semua layar */}
         <g aria-hidden="true" transform="translate(176 390) rotate(-4.6)">
           <g data-hero-title style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
@@ -426,7 +504,7 @@ export function HeroArt({ label, primary, secondary }: { label: string; primary:
       </svg>
 
       {/* HP: koordinat mengikuti mockup selebar 1024 */}
-      <svg viewBox="0 160 1024 1200" className="-mx-4 block h-auto w-[calc(100%+2rem)] max-w-[560px] sm:mx-auto sm:w-full md:hidden">
+      <svg viewBox="-24 130 1072 1265" className="-mx-4 block h-auto w-[calc(100%+2rem)] max-w-[560px] sm:mx-auto sm:w-full md:hidden">
         <g aria-hidden="true" transform="translate(72 594) rotate(-3.9)">
           <g data-hero-title style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
             <text textLength="920" lengthAdjust="spacingAndGlyphs" fontSize="236" className="fill-ink font-display">
@@ -517,8 +595,12 @@ export function HeroArt({ label, primary, secondary }: { label: string; primary:
             role="img" aria-label={label} pointerEvents="none" />
         </g>
 
-        <Sticker {...primary} grain={grain} x={145} y={1210} rotate={-5} scale={1.53} fill="fill-primary" />
-        <Sticker {...secondary} grain={grain} x={527} y={1190} rotate={4} scale={1.5} fill="fill-sun" />
+        <g data-hero-sticker-l style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+          <Sticker {...primary} grain={grain} x={145} y={1210} rotate={-5} scale={1.53} fill="fill-primary" />
+        </g>
+        <g data-hero-sticker-r style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+          <Sticker {...secondary} grain={grain} x={527} y={1190} rotate={4} scale={1.5} fill="fill-sun" />
+        </g>
         <g pointerEvents="none" className="stroke-primary" strokeWidth="11" strokeLinecap="round">
           <path d="M832 1180 L849 1156" />
           <path d="M851 1196 L880 1176" />
