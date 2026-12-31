@@ -1,25 +1,20 @@
 import { useEffect, useRef } from 'react'
-import { animate, createScope, createTimeline } from 'animejs'
-import { SITE } from '../../data/site'
-import { MonkeyMascot } from './MonkeyMascot'
+import { createScope, createTimeline } from 'animejs'
+import monkeyRun from '../../assets/loading-monkey.gif'
 
 interface LoadingScreenProps {
-  /** Called right as the exit curtain begins lifting so Hero can start animating seamlessly. */
   onReveal: () => void
-  /** Called once the exit curtain finishes so the overlay can unmount. */
   onDone: () => void
 }
 
 const STATUS_MESSAGES = [
-  { at: 0, text: 'Menyiapkan piksel...' },
-  { at: 32, text: 'Memanggil maskot monyet...' },
-  { at: 68, text: 'Merapikan layout & animasi...' },
-  { at: 96, text: 'Siap meluncur!' },
+  { at: 0, text: 'Mengejar pisang...' },
+  { at: 45, text: 'Dikit lagi ketangkep...' },
+  { at: 90, text: 'Dapat! Yuk masuk!' },
 ] as const
 
 export function LoadingScreen({ onReveal, onDone }: LoadingScreenProps) {
   const root = useRef<HTMLDivElement>(null)
-  const percentRef = useRef<HTMLSpanElement>(null)
   const statusRef = useRef<HTMLParagraphElement>(null)
   const onRevealRef = useRef(onReveal)
   const onDoneRef = useRef(onDone)
@@ -50,84 +45,49 @@ export function LoadingScreen({ onReveal, onDone }: LoadingScreenProps) {
 
     const scope = createScope({ root }).add(() => {
       const counter = { value: 0 }
-
-      // Gentle bounce on the monkey mascot
-      animate('[data-loader-monkey]', {
-        translateY: [-6, 6],
-        rotate: [-3, 3],
-        duration: 460,
-        ease: 'inOutSine',
-        loop: true,
-        alternate: true,
-      })
-
-      // Blinking accent dots
-      animate('[data-loader-dot]', {
-        opacity: [0.35, 1],
-        scale: [0.85, 1.15],
-        duration: 420,
-        ease: 'inOutSine',
-        loop: true,
-        alternate: true,
-      })
-
-      // Entrance pop for the loader card
       const tl = createTimeline()
 
-      tl.add('[data-loader-card]', {
+      tl.add('[data-loader-content]', {
         opacity: [0, 1],
-        scale: [0.9, 1],
-        rotate: [-4, -1.5],
-        duration: 340,
-        ease: 'outBack(1.6)',
+        scale: [0.92, 1],
+        duration: 360,
+        ease: 'outBack(1.4)',
       })
 
+      // Ubah duration ini kalau mau monyetnya tampil lebih lama
       tl.add(
         '[data-loader-bar]',
-        {
-          scaleX: [0, 1],
-          duration: 1050,
-          ease: 'inOutQuart',
-        },
-        140,
+        { scaleX: [0, 1], duration: 1900, ease: 'inOutSine' },
+        160,
       )
 
+      // Teks status mengikuti progress bar
       tl.add(
         counter,
         {
           value: [0, 100],
-          duration: 1050,
-          ease: 'inOutQuart',
+          duration: 1900,
+          ease: 'inOutSine',
           onUpdate: () => {
-            const pct = Math.round(counter.value)
-            if (percentRef.current) {
-              percentRef.current.textContent = `${String(pct).padStart(2, '0')}%`
+            if (!statusRef.current) return
+            let msg: string = STATUS_MESSAGES[0].text
+            for (const step of STATUS_MESSAGES) {
+              if (counter.value >= step.at) msg = step.text
             }
-            if (statusRef.current) {
-              let msg: string = STATUS_MESSAGES[0].text
-              for (const step of STATUS_MESSAGES) {
-                if (pct >= step.at) msg = step.text
-              }
-              statusRef.current.textContent = msg
-            }
+            statusRef.current.textContent = msg
           },
         },
-        140,
+        160,
       )
 
-      // Brief confident hold, then lift curtain upward to reveal Hero
       tl.add(
-        '[data-loader-card]',
+        '[data-loader-content]',
         {
           translateY: [0, -32],
           opacity: [1, 0],
-          scale: [1, 0.96],
           duration: 280,
           ease: 'inQuad',
-          onComplete: () => {
-            // Start Hero entrance while curtain is lifting
-            safeReveal()
-          },
+          onComplete: safeReveal,
         },
         '+=140',
       )
@@ -149,9 +109,6 @@ export function LoadingScreen({ onReveal, onDone }: LoadingScreenProps) {
       )
     })
 
-    // Ensure fonts kick off loading promptly (no hard block)
-    void document.fonts?.ready
-
     return () => {
       cancelled = true
       document.body.style.overflow = prevOverflow
@@ -169,54 +126,24 @@ export function LoadingScreen({ onReveal, onDone }: LoadingScreenProps) {
     >
       <div
         data-loader-curtain
-        className="flex h-full w-full flex-col items-center justify-center border-b-[4px] border-ink bg-ink px-6 text-on-dark"
+        className="flex h-full w-full flex-col items-center justify-center border-b-[4px] border-ink bg-canvas px-6 text-ink"
       >
-        <div
-          data-loader-card
-          className="relative w-full max-w-sm rounded-2xl border-[3px] border-ink bg-canvas p-7 text-center text-ink shadow-panel-primary"
-        >
-          <div className="mb-4 flex items-center justify-between">
-            <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-ink bg-lime px-3 py-1 font-mono text-[11px] font-bold text-ink uppercase">
-              <span
-                data-loader-dot
-                aria-hidden="true"
-                className="h-2 w-2 rounded-full bg-ink"
-              />
-              {SITE.brand}
-            </span>
-            <span
-              ref={percentRef}
-              className="font-mono text-sm font-bold text-ink tabular-nums"
-            >
-              00%
-            </span>
-          </div>
-
-          <div className="flex justify-center py-2">
-            <div data-loader-monkey className="inline-block">
-              <MonkeyMascot
-                pose="laptop"
-                className="h-24 w-24 sm:h-28 sm:w-28"
-                title="Maskot monyet sedang memuat portofolio"
-              />
-            </div>
-          </div>
-
-          <p className="mt-2 font-display text-4xl leading-none tracking-tight text-ink uppercase sm:text-5xl">
-            JULLTWN.
+        <div data-loader-content className="flex w-full max-w-[520px] flex-col items-center text-center">
+          <img
+            src={monkeyRun}
+            alt=""
+            width={804}
+            height={320}
+            draggable={false}
+            className="h-auto w-full select-none"
+          />
+          <p className="mt-3 font-display text-5xl leading-none text-ink uppercase">JULLTWN.</p>
+          <p ref={statusRef} className="mt-2 font-mono text-xs text-muted sm:text-sm">
+            {STATUS_MESSAGES[0].text}
           </p>
-
-          <p
-            ref={statusRef}
-            className="mt-2 font-mono text-xs font-medium text-muted"
-          >
-            Menyiapkan piksel...
-          </p>
-
-          {/* Chunky neo-brutalist progress bar */}
           <div
             aria-hidden="true"
-            className="mt-5 h-4 w-full overflow-hidden rounded-full border-2 border-ink bg-paper p-0.5"
+            className="mt-4 h-4 w-[min(100%,20rem)] overflow-hidden rounded-full border-[3px] border-ink bg-paper p-0.5 sm:h-5 sm:w-[min(100%,24rem)]"
           >
             <div
               data-loader-bar

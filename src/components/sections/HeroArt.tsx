@@ -531,15 +531,12 @@ export function HeroArt({
         <Plus x={1516} y={553} s={1.2} className="fill-primary" />
 
         {/* Garis semangat */}
-        <g data-hero-spark style={{ transformBox: 'fill-box', transformOrigin: 'center' }} pointerEvents="none" className="fill-none stroke-sun" transform="translate(-60 -10)" strokeWidth="15" strokeLinecap="round">
-          <path data-scribble d="M1196 381 L1225 339" />
-          <path data-scribble d="M1217 400 L1254 372" />
-          <path data-scribble d="M1223 422 L1244 414" />
-        </g>
-        <g data-hero-spark style={{ transformBox: 'fill-box', transformOrigin: 'center' }} pointerEvents="none" className="fill-none stroke-primary" transform="translate(50 0)" strokeWidth="9" strokeLinecap="round">
-          <path data-scribble d="M860 382 L889 362" />
-          <path data-scribble d="M869 383 L893 380" />
-          <path data-scribble d="M857 390 L872 403" />
+        <g transform="translate(-50 0)">
+          <g data-hero-spark style={{ transformBox: 'fill-box', transformOrigin: 'center' }} pointerEvents="none" className="fill-none stroke-sun" strokeWidth="15" strokeLinecap="round">
+            <path data-scribble d="M1196 381 L1225 339" />
+            <path data-scribble d="M1217 400 L1254 372" />
+            <path data-scribble d="M1223 422 L1244 414" />
+          </g>
         </g>
 
         {/* Bayangan keyboard (polos + bercak), lalu karakter di lapisan paling depan */}
