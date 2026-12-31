@@ -83,7 +83,7 @@ export function Closer() {
       <div className="relative mx-auto max-w-[1400px] px-5 text-center sm:px-6">
         <p
           data-closer-text
-          className="font-display text-[clamp(4.2rem,22vw,16.5rem)] leading-[0.86] tracking-[-0.02em] text-ink uppercase sm:text-[clamp(4.8rem,18.5vw,16.5rem)]"
+          className="font-display text-[clamp(4.8rem,35vw,16.5rem)] leading-[0.86] tracking-[-0.02em] text-ink uppercase sm:text-[clamp(4.8rem,18.5vw,16.5rem)]"
         >
           <span className="relative inline-block">
             <span className="sm:hidden">REKRUT</span>
@@ -108,13 +108,13 @@ export function Closer() {
           </span>
         </p>
 
-        <div data-closer-banner-drift className="relative z-10 mx-auto mt-6 max-w-xl sm:mt-4 md:-mt-2">
+        <div data-closer-banner-drift className="relative z-10 mx-auto mt-6 max-w-md sm:mt-4 sm:max-w-xl md:-mt-2">
           <div data-closer-card className="relative -rotate-3">
             {/* Layer 1: Karakter monyet terpisah di belakang banner (terpotong rapi di tepi atas kartu) */}
             <div className="pointer-events-none absolute inset-x-0 bottom-[calc(100%-3px)] z-0 flex h-[220px] items-end justify-center overflow-hidden sm:h-[250px] md:h-[280px]">
               <div
                 data-closer-peek
-                className="relative -mb-[50px] w-[152px] origin-bottom sm:-mb-[56px] sm:w-[172px] md:-mb-[64px] md:w-[192px]"
+                className="relative -mb-[50px] w-[130px] origin-bottom sm:-mb-[56px] md:-mb-[64px] lg:w-[180px]"
                 style={{ aspectRatio: '520 / 604' }}
               >
                 <img
@@ -148,7 +148,7 @@ export function Closer() {
               className="pointer-events-none absolute inset-x-0 top-0 z-20 flex justify-center"
             >
               <div
-                className="relative w-[138px] -translate-y-[42%] origin-center sm:w-[156px] md:w-[176px]"
+                className="relative w-[120px] -translate-y-[42%] origin-center lg:w-[176px]"
                 style={{ aspectRatio: '520 / 143' }}
               >
                 <img
