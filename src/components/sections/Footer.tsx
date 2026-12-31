@@ -222,8 +222,8 @@ export function Footer({ onNavigateNotFound }: FooterProps) {
         <div className="relative mx-auto max-w-[1200px] px-5 pt-6 pb-8 sm:px-6 sm:pt-8 sm:pb-10">
           <div className="grid grid-cols-2 gap-x-6 gap-y-8 sm:gap-10 md:grid-cols-4 xl:grid-cols-[1.7fr_1fr_1fr_1fr_1fr_0.6fr]">
             <div data-footer-col className="col-span-2 md:col-span-4 xl:col-span-1">
-              <a href="#beranda" className="inline-flex items-center gap-3 sm:gap-4">
-                <img src={logo} alt="Logo" className="h-7 w-7 sm:h-13 sm:w-13" />
+              <a href="#beranda" className="inline-flex items-center justify-center gap-3 sm:gap-4">
+                <img src={logo} alt="Logo" className="h-10 w-10 sm:h-13 sm:w-13" />
                 <span className="font-display text-3xl uppercase sm:text-4xl">{SITE.brand}</span>
               </a>
               <p className="mt-4 max-w-[24ch] text-base leading-snug sm:mt-5 sm:text-lg">
