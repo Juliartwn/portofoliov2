@@ -123,9 +123,11 @@ function Headline({ ids, mobile = false }: { ids: Ids; mobile?: boolean }) {
               </Card>
             </g>
           </g>
-          <g data-bob="5" style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
-            <path d="M1404 440 L1446 466 L1426 470 L1437 489 L1423 496 L1413 476 L1400 488Z"
-              className="fill-paper stroke-ink" strokeWidth="5" strokeLinejoin="round" />
+          <g data-feat-cursor style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+            <g data-bob="5" style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+              <path d="M1404 440 L1446 466 L1426 470 L1437 489 L1423 496 L1413 476 L1400 488Z"
+                className="fill-paper stroke-ink" strokeWidth="5" strokeLinejoin="round" />
+            </g>
           </g>
           <Twinkle x={178} y={232} />
           <Twinkle x={1453} y={152} />
@@ -177,7 +179,7 @@ export function Features() {
       const headingEl = el.querySelector<HTMLElement>('[data-feat-heading]')
       if (headingEl) {
         const stageTargets = headingEl.querySelectorAll<SVGElement | HTMLElement>(
-          '[data-feat-title], [data-feat-sub], [data-feat-wave], [data-feat-sticker-l], [data-feat-sticker-r], [data-feat-intro], [data-plus-in], [data-feat-spark]',
+          '[data-feat-title], [data-feat-sub], [data-feat-wave], [data-feat-sticker-l], [data-feat-sticker-r], [data-feat-intro], [data-plus-in], [data-feat-spark], [data-feat-cursor]',
         )
         for (const node of stageTargets) {
           node.style.opacity = '0'
@@ -269,6 +271,18 @@ export function Features() {
               ease: 'outQuad',
             },
             500,
+          )
+          tl.add(
+            headingEl.querySelectorAll('[data-feat-cursor]'),
+            {
+              opacity: [0, 1],
+              translateX: [70, 0],
+              translateY: [55, 0],
+              scale: [0.6, 1],
+              duration: 760,
+              ease: 'outBack(1.5)',
+            },
+            820,
           )
           drawScribbles(headingEl, { delay: 460, duration: 1050 })
         })

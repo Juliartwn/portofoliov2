@@ -150,7 +150,7 @@ export function About() {
       const copyGroup = el.querySelector<HTMLElement>('[data-about-copy-block]')
       if (copyGroup) {
         const nodes = copyGroup.querySelectorAll<SVGElement | HTMLElement>(
-          '[data-about-title], [data-about-badge-l], [data-about-copy], [data-plus-in], [data-spark]',
+          '[data-about-title], [data-about-badge-l], [data-about-copy], [data-plus-in], [data-spark], [data-about-cursor]',
         )
         for (const node of nodes) node.style.opacity = '0'
         prepareScribbles(copyGroup)
@@ -206,6 +206,18 @@ export function About() {
               ease: 'outBack(1.6)',
             },
             480,
+          )
+          tl.add(
+            copyGroup.querySelectorAll('[data-about-cursor]'),
+            {
+              opacity: [0, 1],
+              translateX: [70, 0],
+              translateY: [55, 0],
+              scale: [0.6, 1],
+              duration: 760,
+              ease: 'outBack(1.5)',
+            },
+            620,
           )
           drawScribbles(copyGroup, { delay: 560, duration: 1200 })
         })
@@ -380,9 +392,11 @@ export function About() {
 
             <Plus x={1455} y={440} />
             <g transform="translate(1506 505) rotate(-8)">
-              <g data-bob="5" style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
-                <path d="M0 0 L78 40 L46 48 L68 80 L48 94 L27 60 L4 84Z"
-                  className="fill-lime stroke-ink" strokeWidth="7" strokeLinejoin="round" />
+              <g data-about-cursor style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+                <g data-bob="5" style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+                  <path d="M0 0 L78 40 L46 48 L68 80 L48 94 L27 60 L4 84Z"
+                    className="fill-lime stroke-ink" strokeWidth="7" strokeLinejoin="round" />
+                </g>
               </g>
             </g>
           </svg>
