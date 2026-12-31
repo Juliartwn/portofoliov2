@@ -66,18 +66,20 @@ function GrainText({ children }: { children: string }) {
 
 function Plus({ className }: { className: string }) {
   return (
-    <svg aria-hidden="true" viewBox="-18 -18 36 36" className={`pointer-events-none absolute h-5 w-5 fill-primary sm:h-6 sm:w-6 ${className}`}>
-      <path data-twinkle style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
-        d="M-5-17H5V-5H17V5H5V17H-5V5H-17V-5H-5Z" />
-    </svg>
+    <span data-plus-in className={`pointer-events-none absolute inline-block h-5 w-5 sm:h-6 sm:w-6 ${className}`}>
+      <svg aria-hidden="true" viewBox="-18 -18 36 36" className="h-full w-full fill-primary">
+        <path data-twinkle style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
+          d="M-5-17H5V-5H17V5H5V17H-5V5H-17V-5H-5Z" />
+      </svg>
+    </span>
   )
 }
 
 function Sparks({ className }: { className: string }) {
   return (
-    <svg aria-hidden="true" viewBox="0 0 60 60" fill="none" strokeWidth="7" strokeLinecap="round"
+    <svg data-spark aria-hidden="true" viewBox="0 0 60 60" fill="none" strokeWidth="7" strokeLinecap="round"
       className={`pointer-events-none absolute h-10 w-10 sm:h-14 sm:w-14 ${className}`}>
-      <path d="M8 34 L14 8 M22 40 L42 18 M28 52 L54 44" />
+      <path data-scribble d="M8 34 L14 8 M22 40 L42 18 M28 52 L54 44" />
     </svg>
   )
 }
@@ -159,8 +161,10 @@ const JOBS: Job[] = [
 function Twinkle({ x, y }: { x: number; y: number }) {
   return (
     <g transform={`translate(${x} ${y}) scale(.75)`}>
-      <path data-twinkle className="fill-primary" style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
-        d="M-5-17H5V-5H17V5H5V17H-5V5H-17V-5H-5Z" />
+      <g data-plus-in style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+        <path data-twinkle className="fill-primary" style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
+          d="M-5-17H5V-5H17V5H5V17H-5V5H-17V-5H-5Z" />
+      </g>
     </g>
   )
 }
@@ -178,7 +182,7 @@ function StarTile({ x, y, rotate }: { x: number; y: number; rotate: number }) {
 function ExperienceArt() {
   return (
     <svg aria-hidden="true" viewBox="20 80 595 495" className="mx-auto block h-auto w-full max-w-[440px] lg:max-w-[560px]">
-      <ellipse cx="343" cy="523" rx="250" ry="34" className="fill-primary" opacity="0.3" />
+      <ellipse data-exp-shadow style={{ transformBox: 'fill-box', transformOrigin: 'center' }} cx="343" cy="523" rx="250" ry="34" className="fill-primary" opacity="0.3" />
       <g data-exp-duo style={{ transformBox: 'fill-box', transformOrigin: 'center bottom' }}>
         <image href={duo} x="165" y="109" width="400" height="438" pointerEvents="none" />
       </g>
@@ -213,8 +217,8 @@ function ExperienceArt() {
         </g>
       </g>
 
-      <g className="stroke-sun" strokeWidth="11" strokeLinecap="round">
-        <path d="M494 154 L510 125 M505 165 L531 142 M510 176 L540 166" />
+      <g data-spark style={{ transformBox: 'fill-box', transformOrigin: 'center' }} className="stroke-sun" strokeWidth="11" strokeLinecap="round">
+        <path data-scribble d="M494 154 L510 125 M505 165 L531 142 M510 176 L540 166" />
       </g>
       <Twinkle x={486} y={247} />
       <Twinkle x={144} y={408} />
@@ -461,12 +465,20 @@ function SentryCertCarousel() {
     >
       {/* Top heading */}
       <div data-cert-heading-block className="relative mx-auto max-w-[1200px] px-5 text-center sm:px-6">
-        <h2 className="font-display text-[clamp(1.9rem,8vw,4.5rem)] leading-[0.98] text-ink uppercase">
-          <span className="inline-block -rotate-2">
-            <GrainText>Sertifikat &amp; Pencapaian</GrainText>
-          </span>
-        </h2>
-        <p className="mx-auto mt-2.5 max-w-[54ch] text-xs leading-relaxed text-muted sm:text-sm">
+        <div className="relative mx-auto w-fit max-w-full">
+          <Sparks className="-top-7 -left-3 -rotate-90 stroke-primary md:-left-14" />
+          <Sparks className="-top-7 -right-3 stroke-sun md:-right-14" />
+          <h2 className="font-display text-[clamp(1.75rem,5.5vw,3.25rem)] leading-none text-ink uppercase">
+            <span className="inline-block -rotate-1">
+              <GrainText>Sertifikat &amp; Pencapaian</GrainText>
+            </span>
+          </h2>
+          <svg aria-hidden="true" viewBox="0 0 440 20" fill="none" preserveAspectRatio="none"
+            className="mx-auto mt-2 block h-3 w-3/5 stroke-primary" strokeLinecap="round">
+            <path d="M6 14 C110 4 300 3 434 12" strokeWidth="9" />
+          </svg>
+        </div>
+        <p className="mx-auto mt-3 max-w-[46ch] text-sm leading-relaxed text-ink md:text-base">
           {SITE.experience.certsNote}
         </p>
       </div>
@@ -692,7 +704,7 @@ export function Experience() {
       const artBlock = el.querySelector<HTMLElement>('[data-exp-art-block]')
       if (artBlock) {
         for (const node of artBlock.querySelectorAll<SVGElement | HTMLElement>(
-          '[data-exp-duo], [data-exp-badge], [data-exp-bubble]',
+          '[data-exp-shadow], [data-exp-duo], [data-exp-badge], [data-exp-bubble], [data-plus-in], [data-spark]',
         )) {
           node.style.opacity = '0'
         }
@@ -700,13 +712,23 @@ export function Experience() {
 
         observeOnce(artBlock, () => {
           const tl = createTimeline()
-          tl.add(artBlock.querySelectorAll('[data-exp-duo]'), {
+          tl.add(artBlock.querySelectorAll('[data-exp-shadow]'), {
             opacity: [0, 1],
-            translateY: [42, 0],
-            scale: [0.93, 1],
-            duration: 920,
-            ease: 'outBack(1.2)',
+            scale: [0.85, 1],
+            duration: 820,
+            ease: 'outQuad',
           })
+          tl.add(
+            artBlock.querySelectorAll('[data-exp-duo]'),
+            {
+              opacity: [0, 1],
+              translateY: [42, 0],
+              scale: [0.93, 1],
+              duration: 920,
+              ease: 'outBack(1.2)',
+            },
+            100,
+          )
           tl.add(
             artBlock.querySelectorAll('[data-exp-badge]'),
             {
@@ -729,6 +751,27 @@ export function Experience() {
               ease: 'outBack(1.35)',
             },
             380,
+          )
+          tl.add(
+            artBlock.querySelectorAll('[data-spark]'),
+            {
+              opacity: [0, 1],
+              scale: [0.55, 1],
+              duration: 700,
+              ease: 'outBack(1.4)',
+            },
+            440,
+          )
+          tl.add(
+            artBlock.querySelectorAll('[data-plus-in]'),
+            {
+              opacity: [0, 1],
+              scale: [0.35, 1],
+              duration: 680,
+              delay: stagger(110),
+              ease: 'outBack(1.6)',
+            },
+            480,
           )
           drawScribbles(artBlock, { delay: 540, duration: 1100 })
         })
@@ -769,19 +812,49 @@ export function Experience() {
         })
       }
 
-      // 2) Job card(s)
-      el.querySelectorAll<HTMLElement>('[data-exp-job]').forEach((jobWrap) => {
-        jobWrap.style.opacity = '0'
-        observeOnce(jobWrap, () => {
-          animate(jobWrap, {
+      // 2) Job card(s) + surrounding sparks & plus signs
+      const jobsWrap = el.querySelector<HTMLElement>('[data-exp-jobs-wrap]')
+      if (jobsWrap) {
+        for (const node of jobsWrap.querySelectorAll<SVGElement | HTMLElement>(
+          '[data-exp-job], [data-plus-in], [data-spark]',
+        )) {
+          node.style.opacity = '0'
+        }
+        prepareScribbles(jobsWrap)
+
+        observeOnce(jobsWrap, () => {
+          const tl = createTimeline()
+          tl.add(jobsWrap.querySelectorAll('[data-exp-job]'), {
             opacity: [0, 1],
             translateY: [36, 0],
             scale: [0.96, 1],
             duration: 900,
             ease: 'outBack(1.2)',
           })
+          tl.add(
+            jobsWrap.querySelectorAll('[data-spark]'),
+            {
+              opacity: [0, 1],
+              scale: [0.55, 1],
+              duration: 700,
+              ease: 'outBack(1.4)',
+            },
+            300,
+          )
+          tl.add(
+            jobsWrap.querySelectorAll('[data-plus-in]'),
+            {
+              opacity: [0, 1],
+              scale: [0.35, 1],
+              duration: 680,
+              delay: stagger(110),
+              ease: 'outBack(1.6)',
+            },
+            380,
+          )
+          drawScribbles(jobsWrap, { delay: 380, duration: 1050 })
         })
-      })
+      }
 
       // 3) Certificates pieces triggered as each reaches mid-screen
       const certHeading = el.querySelector<HTMLElement>('[data-cert-heading-block]')
@@ -881,7 +954,7 @@ export function Experience() {
           </div>
         </div>
 
-        <div className="relative mx-auto mt-10 flex max-w-[920px] flex-col gap-6 sm:mt-12">
+        <div data-exp-jobs-wrap className="relative mx-auto mt-10 flex max-w-[920px] flex-col gap-6 sm:mt-12">
           <Sparks className="-top-6 -left-2 -rotate-90 stroke-primary sm:-top-8 sm:-left-4 md:-left-14" />
           <Plus className="top-1/3 -left-2 md:-left-12" />
           <Plus className="top-1/2 -right-2 md:-right-12" />

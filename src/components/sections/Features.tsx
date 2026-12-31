@@ -3,7 +3,12 @@ import { animate, createScope, createTimeline, stagger } from 'animejs'
 import { ArrowUpRight, Code2 } from 'lucide-react'
 import { PROJECTS } from '../../data/projects'
 import { SITE } from '../../data/site'
-import { observeOnScreen, startAmbientBob } from '../../utils/motion'
+import {
+  drawScribbles,
+  observeOnScreen,
+  prepareScribbles,
+  startAmbientBob,
+} from '../../utils/motion'
 import waveArt from '../../assets/projects-wave.webp'
 import { Button } from '../ui/Button'
 import { MonkeyMascot, type MonkeyPose } from '../ui/MonkeyMascot'
@@ -16,7 +21,9 @@ const PLUS = 'M-5-17H5V-5H17V5H5V17H-5V5H-17V-5H-5Z'
 function Twinkle({ x, y }: { x: number; y: number }) {
   return (
     <g transform={`translate(${x} ${y}) scale(.75)`}>
-      <path data-twinkle d={PLUS} className="fill-primary" style={{ transformBox: 'fill-box', transformOrigin: 'center' }} />
+      <g data-plus-in style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+        <path data-twinkle d={PLUS} className="fill-primary" style={{ transformBox: 'fill-box', transformOrigin: 'center' }} />
+      </g>
     </g>
   )
 }
@@ -70,10 +77,10 @@ function Headline({ ids, mobile = false }: { ids: Ids; mobile?: boolean }) {
         <image href={waveArt} x="230" y="50" width="240" height="184" pointerEvents="none" />
       </g>
 
-      <g pointerEvents="none" fill="none" className="stroke-primary" strokeWidth="10" strokeLinecap="round">
-        <path d="M486 122 L498 104 M495 137 L518 123 M498 152 L521 150" />
-        <path d="M1253 190 L1274 171 M1259 208 L1289 199 M1261 223 L1288 228" />
-        <path d="M1152 275 L1198 272 M1162 291 L1188 289" />
+      <g data-feat-spark style={{ transformBox: 'fill-box', transformOrigin: 'center' }} pointerEvents="none" fill="none" className="stroke-primary" strokeWidth="10" strokeLinecap="round">
+        <path data-scribble d="M486 122 L498 104 M495 137 L518 123 M498 152 L521 150" />
+        <path data-scribble d="M1253 190 L1274 171 M1259 208 L1289 199 M1261 223 L1288 228" />
+        <path data-scribble d="M1152 275 L1198 272 M1162 291 L1188 289" />
       </g>
       <Twinkle x={255} y={104} />
       <Twinkle x={456} y={402} />
@@ -170,11 +177,12 @@ export function Features() {
       const headingEl = el.querySelector<HTMLElement>('[data-feat-heading]')
       if (headingEl) {
         const stageTargets = headingEl.querySelectorAll<SVGElement | HTMLElement>(
-          '[data-feat-title], [data-feat-sub], [data-feat-wave], [data-feat-sticker-l], [data-feat-sticker-r], [data-feat-intro]',
+          '[data-feat-title], [data-feat-sub], [data-feat-wave], [data-feat-sticker-l], [data-feat-sticker-r], [data-feat-intro], [data-plus-in], [data-feat-spark]',
         )
         for (const node of stageTargets) {
           node.style.opacity = '0'
         }
+        prepareScribbles(headingEl)
 
         observeOnce(headingEl, () => {
           const tl = createTimeline()
@@ -232,6 +240,27 @@ export function Features() {
             460,
           )
           tl.add(
+            headingEl.querySelectorAll('[data-feat-spark]'),
+            {
+              opacity: [0, 1],
+              scale: [0.55, 1],
+              duration: 700,
+              ease: 'outBack(1.4)',
+            },
+            420,
+          )
+          tl.add(
+            headingEl.querySelectorAll('[data-plus-in]'),
+            {
+              opacity: [0, 1],
+              scale: [0.35, 1],
+              duration: 680,
+              delay: stagger(90),
+              ease: 'outBack(1.6)',
+            },
+            480,
+          )
+          tl.add(
             headingEl.querySelectorAll('[data-feat-intro]'),
             {
               opacity: [0, 1],
@@ -241,6 +270,7 @@ export function Features() {
             },
             500,
           )
+          drawScribbles(headingEl, { delay: 460, duration: 1050 })
         })
       }
 

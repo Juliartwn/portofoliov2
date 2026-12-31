@@ -38,8 +38,10 @@ const INTRO =
 function Plus({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
   return (
     <g transform={`translate(${x} ${y}) rotate(-10) scale(${s})`}>
-      <path data-twinkle className="fill-primary" style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
-        d="M-5-17H5V-5H17V5H5V17H-5V5H-17V-5H-5Z" />
+      <g data-plus-in style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+        <path data-twinkle className="fill-primary" style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
+          d="M-5-17H5V-5H17V5H5V17H-5V5H-17V-5H-5Z" />
+      </g>
     </g>
   )
 }
@@ -69,8 +71,8 @@ function TitleArt({ ids, mobile = false }: { ids: GrainIds; mobile?: boolean }) 
   return (
     <svg aria-hidden="true" viewBox={mobile ? '200 60 700 450' : '90 95 795 420'}
       className={mobile ? 'mx-auto block h-auto w-full max-w-[480px] lg:hidden' : 'hidden h-auto w-full lg:block'}>
-      <g transform={mobile ? 'translate(245 -34)' : undefined} className="stroke-primary" strokeWidth="14" strokeLinecap="round">
-        <path d="M184 162 L203 201 M144 176 L181 214 M131 229 L178 239" />
+      <g data-spark style={{ transformBox: 'fill-box', transformOrigin: 'center' }} transform={mobile ? 'translate(245 -34)' : undefined} className="stroke-primary" strokeWidth="14" strokeLinecap="round">
+        <path data-scribble d="M184 162 L203 201 M144 176 L181 214 M131 229 L178 239" />
       </g>
       <g transform={`translate(${mobile ? 560 : 333} ${mobile ? 140 : 172}) rotate(-9)`}>
         <g data-contact-badge style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
@@ -139,7 +141,7 @@ export function Contact() {
       const copyBlock = el.querySelector<HTMLElement>('[data-contact-left]')
       if (copyBlock) {
         const nodes = copyBlock.querySelectorAll<SVGElement | HTMLElement>(
-          '[data-contact-badge], [data-contact-title], [data-contact-copy]',
+          '[data-contact-badge], [data-contact-title], [data-contact-copy], [data-spark]',
         )
         for (const node of nodes) node.style.opacity = '0'
         prepareScribbles(copyBlock)
@@ -166,6 +168,16 @@ export function Contact() {
             140,
           )
           tl.add(
+            copyBlock.querySelectorAll('[data-spark]'),
+            {
+              opacity: [0, 1],
+              scale: [0.55, 1],
+              duration: 700,
+              ease: 'outBack(1.4)',
+            },
+            280,
+          )
+          tl.add(
             copyBlock.querySelectorAll('[data-contact-copy]'),
             {
               opacity: [0, 1],
@@ -184,19 +196,30 @@ export function Contact() {
       const artBlock = el.querySelector<HTMLElement>('[data-contact-right]')
       if (artBlock) {
         const nodes = artBlock.querySelectorAll<SVGElement | HTMLElement>(
-          '[data-contact-monkey], [data-contact-mail], [data-contact-plane], [data-contact-window]',
+          '[data-contact-shadow], [data-contact-monkey], [data-contact-mail], [data-contact-plane], [data-contact-window], [data-contact-cursor], [data-plus-in], [data-spark]',
         )
         for (const node of nodes) node.style.opacity = '0'
+        prepareScribbles(artBlock)
 
         const stop = observeOnScreen(artBlock, () => {
           const tl = createTimeline()
-          tl.add(artBlock.querySelectorAll('[data-contact-monkey]'), {
+          tl.add(artBlock.querySelectorAll('[data-contact-shadow]'), {
             opacity: [0, 1],
-            translateY: [44, 0],
-            scale: [0.92, 1],
-            duration: 940,
-            ease: 'outBack(1.2)',
+            scale: [0.85, 1],
+            duration: 820,
+            ease: 'outQuad',
           })
+          tl.add(
+            artBlock.querySelectorAll('[data-contact-monkey]'),
+            {
+              opacity: [0, 1],
+              translateY: [44, 0],
+              scale: [0.92, 1],
+              duration: 940,
+              ease: 'outBack(1.2)',
+            },
+            100,
+          )
           tl.add(
             artBlock.querySelectorAll('[data-contact-mail]'),
             {
@@ -233,6 +256,38 @@ export function Contact() {
             },
             480,
           )
+          tl.add(
+            artBlock.querySelectorAll('[data-contact-cursor]'),
+            {
+              opacity: [0, 1],
+              scale: [0.6, 1],
+              duration: 680,
+              ease: 'outBack(1.5)',
+            },
+            560,
+          )
+          tl.add(
+            artBlock.querySelectorAll('[data-spark]'),
+            {
+              opacity: [0, 1],
+              scale: [0.55, 1],
+              duration: 700,
+              ease: 'outBack(1.4)',
+            },
+            420,
+          )
+          tl.add(
+            artBlock.querySelectorAll('[data-plus-in]'),
+            {
+              opacity: [0, 1],
+              scale: [0.35, 1],
+              duration: 680,
+              delay: stagger(110),
+              ease: 'outBack(1.6)',
+            },
+            520,
+          )
+          drawScribbles(artBlock, { delay: 440, duration: 1120 })
         })
         if (stop) cleanups.push(stop)
       }
@@ -323,10 +378,12 @@ export function Contact() {
         <div data-contact-right>
         <svg viewBox="850 140 925 660" role="img" aria-label="Maskot monyet santai di bean bag sambil main HP"
           className="mx-auto block h-auto w-full max-w-[560px] lg:max-w-none">
-          <ellipse cx="1275" cy="724" rx="400" ry="46" className="fill-lime" opacity="0.4" />
-          <Grain ids={grain} opacity={0.5}>
-            <ellipse cx="1275" cy="724" rx="400" ry="46" className="fill-primary" />
-          </Grain>
+          <g data-contact-shadow style={{ transformBox: 'fill-box', transformOrigin: 'center' }} pointerEvents="none">
+            <ellipse cx="1275" cy="724" rx="400" ry="46" className="fill-lime" opacity="0.4" />
+            <Grain ids={grain} opacity={0.5}>
+              <ellipse cx="1275" cy="724" rx="400" ry="46" className="fill-primary" />
+            </Grain>
+          </g>
           <g data-contact-monkey style={{ transformBox: 'fill-box', transformOrigin: 'center bottom' }}>
             <image href={monkey} x="944" y="293" width="673" height="472" pointerEvents="none" />
           </g>
@@ -361,8 +418,8 @@ export function Contact() {
             </g>
           </g>
 
-          <g className="stroke-sun" strokeWidth="15" strokeLinecap="round">
-            <path d="M1315 222 L1299 274 M1352 244 L1324 288 M1371 285 L1333 304" />
+          <g data-spark style={{ transformBox: 'fill-box', transformOrigin: 'center' }} className="stroke-sun" strokeWidth="15" strokeLinecap="round">
+            <path data-scribble d="M1315 222 L1299 274 M1352 244 L1324 288 M1371 285 L1333 304" />
           </g>
 
           {/* Jendela ajakan */}
@@ -385,9 +442,11 @@ export function Contact() {
               </g>
             </g>
           </g>
-          <g data-bob="5" style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
-            <path d="M1649 461 L1699 488 L1677 494 L1690 514 L1675 522 L1663 501 L1650 515Z"
-              className="fill-lime stroke-ink" strokeWidth="5" strokeLinejoin="round" />
+          <g data-contact-cursor style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+            <g data-bob="5" style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+              <path d="M1649 461 L1699 488 L1677 494 L1690 514 L1675 522 L1663 501 L1650 515Z"
+                className="fill-lime stroke-ink" strokeWidth="5" strokeLinejoin="round" />
+            </g>
           </g>
 
           <Plus x={937} y={447} s={1.1} />

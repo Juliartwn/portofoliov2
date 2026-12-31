@@ -47,8 +47,10 @@ function Window({
 function Plus({ x, y, s, className }: { x: number; y: number; s: number; className: string }) {
   return (
     <g transform={`translate(${x} ${y}) scale(${s})`}>
-      <path data-twinkle className={className} style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
-        d="M-6-18H6V-6H18V6H6V18H-6V6H-18V-6H-6Z" />
+      <g data-plus-in style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+        <path data-twinkle className={className} style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
+          d="M-6-18H6V-6H18V6H6V18H-6V6H-18V-6H-6Z" />
+      </g>
     </g>
   )
 }
@@ -205,7 +207,7 @@ export function HeroArt({
         const el = root.current
         if (!el) return
         const targets = el.querySelectorAll<SVGElement | HTMLElement>(
-          '[data-hero-title], [data-hero-duo], [data-hero-float-left], [data-hero-float-right], [data-hero-float-fast], [data-hero-sticker-l], [data-hero-sticker-r]',
+          '[data-hero-title], [data-hero-duo], [data-hero-float-left], [data-hero-float-right], [data-hero-float-fast], [data-hero-sticker-l], [data-hero-sticker-r], [data-plus-in], [data-hero-spark], [data-hero-shadow]',
         )
         for (const node of targets) {
           node.style.opacity = '0'
@@ -231,7 +233,7 @@ export function HeroArt({
         const el = root.current
         if (el) {
           for (const node of el.querySelectorAll<SVGElement | HTMLElement>(
-            '[data-hero-title], [data-hero-duo], [data-hero-float-left], [data-hero-float-right], [data-hero-float-fast], [data-hero-sticker-l], [data-hero-sticker-r]',
+            '[data-hero-title], [data-hero-duo], [data-hero-float-left], [data-hero-float-right], [data-hero-float-fast], [data-hero-sticker-l], [data-hero-sticker-r], [data-plus-in], [data-hero-spark], [data-hero-shadow]',
           )) {
             node.style.opacity = ''
           }
@@ -328,6 +330,41 @@ export function HeroArt({
           ease: 'outBack(1.4)',
         },
         780,
+      )
+
+      tl.add(
+        '[data-hero-shadow]',
+        {
+          opacity: [0, 1],
+          scale: [0.85, 1],
+          duration: 860,
+          ease: 'outQuad',
+        },
+        160,
+      )
+
+      tl.add(
+        '[data-hero-spark]',
+        {
+          opacity: [0, 1],
+          scale: [0.55, 1],
+          duration: 720,
+          delay: stagger(140),
+          ease: 'outBack(1.4)',
+        },
+        520,
+      )
+
+      tl.add(
+        '[data-plus-in]',
+        {
+          opacity: [0, 1],
+          scale: [0.35, 1],
+          duration: 680,
+          delay: stagger(90),
+          ease: 'outBack(1.6)',
+        },
+        560,
       )
 
       const el = root.current
@@ -494,21 +531,23 @@ export function HeroArt({
         <Plus x={1516} y={553} s={1.2} className="fill-primary" />
 
         {/* Garis semangat */}
-        <g pointerEvents="none" className="fill-none stroke-sun" transform="translate(-60 -10)" strokeWidth="15" strokeLinecap="round">
-          <path d="M1196 381 L1225 339" />
-          <path d="M1217 400 L1254 372" />
-          <path d="M1223 422 L1244 414" />
+        <g data-hero-spark style={{ transformBox: 'fill-box', transformOrigin: 'center' }} pointerEvents="none" className="fill-none stroke-sun" transform="translate(-60 -10)" strokeWidth="15" strokeLinecap="round">
+          <path data-scribble d="M1196 381 L1225 339" />
+          <path data-scribble d="M1217 400 L1254 372" />
+          <path data-scribble d="M1223 422 L1244 414" />
         </g>
-        <g pointerEvents="none" className="fill-none stroke-primary" transform="translate(50 0)" strokeWidth="9" strokeLinecap="round">
-          <path d="M860 382 L889 362" />
-          <path d="M869 383 L893 380" />
-          <path d="M857 390 L872 403" />
+        <g data-hero-spark style={{ transformBox: 'fill-box', transformOrigin: 'center' }} pointerEvents="none" className="fill-none stroke-primary" transform="translate(50 0)" strokeWidth="9" strokeLinecap="round">
+          <path data-scribble d="M860 382 L889 362" />
+          <path data-scribble d="M869 383 L893 380" />
+          <path data-scribble d="M857 390 L872 403" />
         </g>
 
         {/* Bayangan keyboard (polos + bercak), lalu karakter di lapisan paling depan */}
-        <ellipse cx="832" cy="830" rx="590" ry="47" className="fill-lime" opacity="0.3" pointerEvents="none" />
-        <g filter={`url(#${grain.dots})`} opacity="0.7" pointerEvents="none">
-          <ellipse cx="832" cy="830" rx="590" ry="47" className="fill-primary" opacity="0.3" />
+        <g data-hero-shadow style={{ transformBox: 'fill-box', transformOrigin: 'center' }} pointerEvents="none">
+          <ellipse cx="832" cy="830" rx="590" ry="47" className="fill-lime" opacity="0.3" />
+          <g filter={`url(#${grain.dots})`} opacity="0.7">
+            <ellipse cx="832" cy="830" rx="590" ry="47" className="fill-primary" opacity="0.3" />
+          </g>
         </g>
         <g data-hero-duo style={{ transformBox: 'fill-box', transformOrigin: 'center bottom' }} pointerEvents="none">
           <image href={duo} x="309" y="165" width="1047" height="748" role="img" aria-label={label} pointerEvents="none" />
@@ -526,7 +565,7 @@ export function HeroArt({
       </svg>
 
       {/* HP: koordinat mengikuti mockup selebar 1024 */}
-      <svg viewBox="-24 130 1072 1265" className="-mx-4 block h-auto w-[calc(100%+2rem)] max-w-[560px] sm:mx-auto sm:w-full md:hidden">
+      <svg viewBox="-24 130 1072 1265" className="block h-auto w-[calc(100%+2rem)] max-w-[560px] sm:mx-auto sm:w-full md:hidden">
         <g aria-hidden="true" transform="translate(72 594) rotate(-3.9)">
           <g data-hero-title style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
             <text textLength="920" lengthAdjust="spacingAndGlyphs" fontSize="236" className="fill-ink font-display">
@@ -559,10 +598,10 @@ export function HeroArt({
             </g>
           </g>
         </g>
-        <g pointerEvents="none" className="stroke-sun" strokeWidth="11" strokeLinecap="round">
-          <path d="M320 310 L342 288" />
-          <path d="M328 326 L358 315" />
-          <path d="M326 341 L355 346" />
+        <g data-hero-spark style={{ transformBox: 'fill-box', transformOrigin: 'center' }} pointerEvents="none" className="stroke-sun" strokeWidth="11" strokeLinecap="round">
+          <path data-scribble d="M320 310 L342 288" />
+          <path data-scribble d="M328 326 L358 315" />
+          <path data-scribble d="M326 341 L355 346" />
         </g>
 
         <g data-bob="7" style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
@@ -622,9 +661,11 @@ export function HeroArt({
         <Plus x={246} y={795} s={0.7} className="fill-primary" />
         <Plus x={74} y={927} s={0.8} className="fill-primary" />
 
-        <ellipse cx="495" cy="1076" rx="465" ry="42" className="fill-lime" opacity="0.3" pointerEvents="none" />
-        <g filter={`url(#${grain.dots})`} opacity="0.7" pointerEvents="none">
-          <ellipse cx="495" cy="1076" rx="465" ry="42" className="fill-primary" opacity="0.3" />
+        <g data-hero-shadow style={{ transformBox: 'fill-box', transformOrigin: 'center' }} pointerEvents="none">
+          <ellipse cx="495" cy="1076" rx="465" ry="42" className="fill-lime" opacity="0.3" />
+          <g filter={`url(#${grain.dots})`} opacity="0.7">
+            <ellipse cx="495" cy="1076" rx="465" ry="42" className="fill-primary" opacity="0.3" />
+          </g>
         </g>
         <g data-hero-duo style={{ transformBox: 'fill-box', transformOrigin: 'center bottom' }} pointerEvents="none">
           <image href={duo} x="52" y="535" width="880" height="560" preserveAspectRatio="xMidYMax meet"
@@ -637,10 +678,10 @@ export function HeroArt({
         <g data-hero-sticker-r style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
           <Sticker {...secondary} grain={grain} x={527} y={1190} rotate={4} scale={1.5} fill="fill-sun" />
         </g>
-        <g pointerEvents="none" className="stroke-primary" strokeWidth="11" strokeLinecap="round">
-          <path d="M832 1180 L849 1156" />
-          <path d="M851 1196 L880 1176" />
-          <path d="M862 1215 L889 1209" />
+        <g data-hero-spark style={{ transformBox: 'fill-box', transformOrigin: 'center' }} pointerEvents="none" className="stroke-primary" strokeWidth="11" strokeLinecap="round">
+          <path data-scribble d="M832 1180 L849 1156" />
+          <path data-scribble d="M851 1196 L880 1176" />
+          <path data-scribble d="M862 1215 L889 1209" />
         </g>
       </svg>
     </div>

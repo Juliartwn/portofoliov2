@@ -31,7 +31,7 @@ const SOCIALS = [
   },
 ]
 
-/** Tekstur bintik hijau (statis, tanpa animasi). */
+/** Tekstur bintik hijau. */
 const NOISE = `url("data:image/svg+xml,${encodeURIComponent(
   "<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n' x='0' y='0' width='100%' height='100%' color-interpolation-filters='sRGB'><feTurbulence type='fractalNoise' baseFrequency='.65' numOctaves='1' seed='7' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .24 0 0 0 0 .81 0 0 0 0 .37 18 0 0 0 -10'/></filter><rect width='160' height='160' filter='url(#n)'/></svg>",
 )}")`
@@ -44,30 +44,36 @@ function Grain({ mask, opacity = 0.5 }: { mask: string; opacity?: number }) {
   )
 }
 
-/** Gumpalan hijau berbintik (statis, tanpa animasi). */
-function Blob({ className }: { className: string }) {
+/** Gumpalan hijau berbintik. */
+function Blob({ className, together = false }: { className: string; together?: boolean }) {
   return (
     <span
+      data-footer-together={together ? '' : undefined}
+      data-footer-blob={!together ? '' : undefined}
       aria-hidden="true"
-      className={`pointer-events-none absolute block rounded-[50%] bg-primary/60 ${className}`}
+      className={`pointer-events-none absolute block ${className}`}
     >
-      <Grain mask="linear-gradient(black, black)" opacity={0.9} />
+      <span className="relative block h-full w-full rounded-[50%] bg-primary/60">
+        <Grain mask="linear-gradient(black, black)" opacity={0.9} />
+      </span>
     </span>
   )
 }
 
 function Plus({ className }: { className: string }) {
   return (
-    <svg aria-hidden="true" viewBox="0 0 30 30" fill="none" strokeWidth="7" strokeLinecap="round"
-      className={`pointer-events-none absolute h-5 w-5 stroke-primary sm:h-6 sm:w-6 ${className}`}>
-      <path data-twinkle style={{ transformBox: 'fill-box', transformOrigin: 'center' }} d="M15 5 V25 M5 15 H25" />
-    </svg>
+    <span data-plus-in className={`pointer-events-none absolute inline-block h-5 w-5 sm:h-6 sm:w-6 ${className}`}>
+      <svg aria-hidden="true" viewBox="0 0 30 30" fill="none" strokeWidth="7" strokeLinecap="round"
+        className="h-full w-full stroke-primary">
+        <path data-twinkle style={{ transformBox: 'fill-box', transformOrigin: 'center' }} d="M15 5 V25 M5 15 H25" />
+      </svg>
+    </span>
   )
 }
 
 export function Footer({ onNavigateNotFound }: FooterProps) {
   const footerRef = useSectionEnter<HTMLElement>({
-    triggerRatio: 0.78,
+    triggerRatio: 0.72,
     onReady: (el) => {
       animate('[data-twinkle]', {
         scale: [0.7, 1.15],
@@ -82,7 +88,7 @@ export function Footer({ onNavigateNotFound }: FooterProps) {
       startAmbientBob(el)
 
       for (const node of el.querySelectorAll<HTMLElement | SVGElement>(
-        '[data-footer-plane], [data-footer-col], [data-footer-bottom]',
+        '[data-footer-together], [data-footer-blob], [data-footer-plane], [data-footer-col], [data-footer-bottom], [data-plus-in]',
       )) {
         node.style.opacity = '0'
       }
@@ -91,14 +97,49 @@ export function Footer({ onNavigateNotFound }: FooterProps) {
     onEnter: (el) => {
       const tl = createTimeline()
 
-      tl.add('[data-footer-plane]', {
+      // Bg hijau atas + monyet footer muncul BARENGAN dengan animasi yang sama persis
+      tl.add('[data-footer-together]', {
         opacity: [0, 1],
-        translateX: [-42, 0],
-        translateY: [26, 0],
-        rotate: [-10, 0],
-        duration: 920,
+        translateY: [48, 0],
+        duration: 940,
         ease: 'outBack(1.25)',
       })
+
+      tl.add(
+        '[data-footer-blob]',
+        {
+          opacity: [0, 1],
+          translateY: [48, 0],
+          duration: 940,
+          ease: 'outBack(1.25)',
+        },
+        0,
+      )
+
+      tl.add(
+        '[data-plus-in]',
+        {
+          opacity: [0, 1],
+          scale: [0.35, 1],
+          duration: 680,
+          delay: stagger(100),
+          ease: 'outBack(1.6)',
+        },
+        220,
+      )
+
+      tl.add(
+        '[data-footer-plane]',
+        {
+          opacity: [0, 1],
+          translateX: [-42, 0],
+          translateY: [26, 0],
+          rotate: [-10, 0],
+          duration: 920,
+          ease: 'outBack(1.25)',
+        },
+        240,
+      )
 
       tl.add(
         '[data-footer-col]',
@@ -109,7 +150,7 @@ export function Footer({ onNavigateNotFound }: FooterProps) {
           delay: stagger(130),
           ease: 'outQuad',
         },
-        140,
+        180,
       )
 
       tl.add(
@@ -120,10 +161,10 @@ export function Footer({ onNavigateNotFound }: FooterProps) {
           duration: 740,
           ease: 'outQuad',
         },
-        520,
+        560,
       )
 
-      drawScribbles(el, { delay: 440, duration: 1150 })
+      drawScribbles(el, { delay: 480, duration: 1150 })
     },
   })
 
@@ -132,14 +173,17 @@ export function Footer({ onNavigateNotFound }: FooterProps) {
 
   return (
     <footer ref={footerRef} className="relative overflow-hidden bg-canvas pt-20 text-on-dark sm:pt-24 md:pt-28">
-      {/* Gumpalan di belakang lengkungan (statis) */}
-      <Blob className="top-10 -left-16 h-24 w-32 sm:top-12 sm:h-28 sm:w-40" />
-      <Blob className="top-28 left-8 hidden h-16 w-28 sm:top-32 sm:block" />
-      <Blob className="top-24 -right-10 h-20 w-24 sm:top-28 sm:h-24 sm:w-28" />
+      {/* Gumpalan hijau atas di belakang lengkungan (muncul bareng monyet) */}
+      <Blob together className="top-10 -left-16 h-24 w-32 sm:top-12 sm:h-28 sm:w-40" />
+      <Blob together className="top-28 left-8 hidden h-16 w-28 sm:top-32 sm:block" />
+      <Blob together className="top-24 -right-10 h-20 w-24 sm:top-28 sm:h-24 sm:w-28" />
       <Plus className="top-12 right-4 sm:top-16 sm:right-3" />
 
-      {/* Monyet mengintip dari balik tepi footer (statis) */}
-      <div className="pointer-events-none absolute top-[34px] right-[4%] z-10 w-[136px] sm:top-[52px] sm:w-[170px] md:top-[29px] md:right-[6%] md:w-[260px]">
+      {/* Monyet mengintip dari balik tepi footer (muncul bareng bg hijau) */}
+      <div
+        data-footer-together
+        className="pointer-events-none absolute top-[34px] right-[4%] z-10 w-[136px] sm:top-[52px] sm:w-[170px] md:top-[29px] md:right-[6%] md:w-[260px]"
+      >
         <img
           src={monkey}
           alt="Maskot monyet mengintip dari tepi atas footer"
@@ -155,8 +199,8 @@ export function Footer({ onNavigateNotFound }: FooterProps) {
 
       <div className="relative -mt-px bg-ink">
         <Grain mask="linear-gradient(transparent 45%, black)" opacity={0.35} />
-        <Blob className="top-1/2 -left-20 h-20 w-28 -rotate-45 sm:h-24 sm:w-32" />
-        <Blob className="top-1/2 -right-16 h-24 w-32 -rotate-45 sm:h-28 sm:w-40" />
+        <Blob className="top-1/2 -left-20 h-20 w-28 sm:h-24 sm:w-32 [&>span]:-rotate-45" />
+        <Blob className="top-1/2 -right-16 h-24 w-32 sm:h-28 sm:w-40 [&>span]:-rotate-45" />
 
         {/* Pesawat kertas */}
         <svg
