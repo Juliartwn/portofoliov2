@@ -97,12 +97,12 @@ export function Footer({ onNavigateNotFound }: FooterProps) {
     onEnter: (el) => {
       const tl = createTimeline()
 
-      // Bg hijau atas + monyet footer muncul BARENGAN dengan animasi yang sama persis
-      tl.add('[data-footer-together]', {
+      // bg hijau, monyet, dan gumpalan bergerak persis bersamaan
+      tl.add('[data-footer-together], [data-footer-blob]', {
         opacity: [0, 1],
         translateY: [48, 0],
         duration: 940,
-        ease: 'outBack(1.25)',
+        ease: 'outCubic',
       })
 
       tl.add(
@@ -193,11 +193,11 @@ export function Footer({ onNavigateNotFound }: FooterProps) {
       </div>
 
       {/* Tepi atas melengkung */}
-      <svg aria-hidden="true" viewBox="0 0 1440 80" preserveAspectRatio="none" className="relative block h-14 w-full sm:h-18 md:h-20">
+      <svg data-footer-together aria-hidden="true" viewBox="0 0 1440 80" preserveAspectRatio="none" className="relative block h-14 w-full sm:h-18 md:h-20">
         <path className="fill-ink" d="M0 20 C200 6 380 4 560 4 C900 4 1200 22 1440 54 V81 H0Z" />
       </svg>
 
-      <div className="relative -mt-px bg-ink">
+      <div data-footer-together className="relative -mt-px bg-ink">
         <Grain mask="linear-gradient(transparent 45%, black)" opacity={0.35} />
         <Blob className="top-1/2 -left-20 h-20 w-28 sm:h-24 sm:w-32 [&>span]:-rotate-45" />
         <Blob className="top-1/2 -right-16 h-24 w-32 sm:h-28 sm:w-40 [&>span]:-rotate-45" />

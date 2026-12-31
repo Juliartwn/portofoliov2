@@ -475,7 +475,7 @@ function SentryCertCarousel() {
           </h2>
           <svg aria-hidden="true" viewBox="0 0 440 20" fill="none" preserveAspectRatio="none"
             className="mx-auto mt-2 block h-3 w-3/5 stroke-primary" strokeLinecap="round">
-            <path d="M6 14 C110 4 300 3 434 12" strokeWidth="9" />
+            <path data-scribble d="M6 14 C110 4 300 3 434 12" strokeWidth="9" />
           </svg>
         </div>
         <p className="mx-auto mt-3 max-w-[46ch] text-sm leading-relaxed text-ink md:text-base">
@@ -859,15 +859,32 @@ export function Experience() {
       // 3) Certificates pieces triggered as each reaches mid-screen
       const certHeading = el.querySelector<HTMLElement>('[data-cert-heading-block]')
       if (certHeading) {
+        const sparks = certHeading.querySelectorAll<SVGElement>('[data-spark]')
         certHeading.style.opacity = '0'
+        for (const node of sparks) node.style.opacity = '0'
+        prepareScribbles(certHeading)
+
         observeOnce(certHeading, () => {
-          animate(certHeading, {
+          const tl = createTimeline()
+          tl.add(certHeading, {
             opacity: [0, 1],
             translateY: [30, 0],
             scale: [0.95, 1],
             duration: 840,
             ease: 'outBack(1.2)',
           })
+          tl.add(
+            sparks,
+            {
+              opacity: [0, 1],
+              scale: [0.55, 1],
+              duration: 720,
+              delay: stagger(140),
+              ease: 'outBack(1.4)',
+            },
+            220,
+          )
+          drawScribbles(certHeading, { delay: 320, duration: 1120 })
         })
       }
 
