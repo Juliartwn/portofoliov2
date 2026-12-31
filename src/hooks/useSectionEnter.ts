@@ -21,8 +21,8 @@ interface UseSectionEnterOptions {
 export function useSectionEnter<T extends HTMLElement>({
   onReady,
   onEnter,
-  threshold = 0.08,
-  rootMargin = '0px 0px -6% 0px',
+  threshold = 0.04,
+  rootMargin = '0px 0px -2% 0px',
   enabled = true,
 }: UseSectionEnterOptions) {
   const root = useRef<T>(null)
@@ -62,7 +62,7 @@ export function useSectionEnter<T extends HTMLElement>({
 
       // If already in or above the viewport on mount/enable, trigger immediately
       const rect = el.getBoundingClientRect()
-      if (rect.top < window.innerHeight * 0.94) {
+      if (rect.top < window.innerHeight * 0.98) {
         trigger()
         return
       }
@@ -70,7 +70,7 @@ export function useSectionEnter<T extends HTMLElement>({
       observer = new IntersectionObserver(
         (entries) => {
           for (const entry of entries) {
-            if (entry.isIntersecting || entry.boundingClientRect.top < window.innerHeight * 0.92) {
+            if (entry.isIntersecting || entry.boundingClientRect.top < window.innerHeight * 0.98) {
               trigger()
               break
             }

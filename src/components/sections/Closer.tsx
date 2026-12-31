@@ -52,7 +52,9 @@ export function Closer() {
         }),
       })
 
-      // Peeking monkey body rises from behind the banner edge as you scroll into Closer
+      // Peeking monkey body rises from behind the banner edge as you scroll into Closer.
+      // Hands stay visible on the banner border at all times so it looks like the monkey
+      // grabbed the edge first and pulls itself up to peek over.
       animate('[data-closer-peek]', {
         translateY: ['86%', '0%'],
         rotate: [-4, 0],
@@ -63,20 +65,6 @@ export function Closer() {
           enter: 'bottom top',
           leave: 'center+=90 center',
           sync: 0.22,
-        }),
-      })
-
-      // Separate full hands grip down cleanly onto the top border as the monkey lands
-      animate('[data-closer-hands]', {
-        opacity: [0, 1],
-        translateY: [-12, 0],
-        scale: [0.92, 1],
-        ease: 'outQuad',
-        autoplay: onScroll({
-          target: cardEl,
-          enter: 'center+=170 center',
-          leave: 'center+=85 center',
-          sync: 0.18,
         }),
       })
     })
@@ -95,10 +83,11 @@ export function Closer() {
       <div className="relative mx-auto max-w-[1400px] px-4 text-center">
         <p
           data-closer-text
-          className="font-display text-[clamp(4.8rem,18.5vw,16.5rem)] leading-[0.86] tracking-[-0.02em] text-ink uppercase"
+          className="font-display text-[clamp(4.8rem,23vw,16.5rem)] leading-[0.86] tracking-[-0.02em] text-ink uppercase sm:text-[clamp(4.8rem,18.5vw,16.5rem)]"
         >
           <span className="relative inline-block">
-            {SITE.closer.giantText}
+            <span className="sm:hidden">REKRUT</span>
+            <span className="hidden sm:inline">{SITE.closer.giantText}</span>
             {/* Bintik di bagian bawah huruf */}
             <span
               aria-hidden="true"
@@ -113,7 +102,8 @@ export function Closer() {
                 opacity: 0.75,
               }}
             >
-              {SITE.closer.giantText}
+              <span className="sm:hidden">REKRUT</span>
+              <span className="hidden sm:inline">{SITE.closer.giantText}</span>
             </span>
           </span>
         </p>
@@ -152,13 +142,12 @@ export function Closer() {
               </div>
             </div>
 
-            {/* Layer 2: Sepasang tangan penuh terpisah di depan tepi atas banner */}
+            {/* Layer 2: Sepasang tangan penuh selalu tampil di depan tepi atas banner */}
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-x-0 top-0 z-20 flex justify-center"
             >
               <div
-                data-closer-hands
                 className="relative w-[138px] -translate-y-[42%] origin-center sm:w-[156px] md:w-[176px]"
                 style={{ aspectRatio: '520 / 143' }}
               >

@@ -1,7 +1,13 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
 import { animate, createScope, createTimeline, stagger } from 'animejs'
 import { Briefcase, ChevronLeft, ChevronRight, ExternalLink, ShieldCheck, FileText } from 'lucide-react'
 import { CERTIFICATES, INTERNSHIP, type CertificateItem } from '../../data/experience'
+import {
+  drawScribbles,
+  observeOnScreen,
+  prepareScribbles,
+  startAmbientBob,
+} from '../../utils/motion'
 import { Button } from '../ui/Button'
 import { SITE } from '../../data/site'
 import duo from '../../assets/experience-duo.webp'
@@ -187,26 +193,32 @@ function ExperienceArt() {
 
       <g transform="translate(152 168) rotate(-12)">
         <g data-exp-badge style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
-          <rect x="-90" y="-22" width="190" height="56" rx="12" className="fill-forest stroke-ink" strokeWidth="3" />
-          <rect x="-95" y="-28" width="190" height="56" rx="12" className="fill-paper stroke-ink" strokeWidth="4" />
-          <text y="8" textAnchor="middle" fontSize="23" fontWeight="800" textLength="158" lengthAdjust="spacingAndGlyphs"
-            className="fill-ink font-sans">MY EXPERIENCE</text>
+          <g data-bob="6" style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+            <rect x="-90" y="-22" width="190" height="56" rx="12" className="fill-forest stroke-ink" strokeWidth="3" />
+            <rect x="-95" y="-28" width="190" height="56" rx="12" className="fill-paper stroke-ink" strokeWidth="4" />
+            <text y="8" textAnchor="middle" fontSize="23" fontWeight="800" textLength="158" lengthAdjust="spacingAndGlyphs"
+              className="fill-ink font-sans">MY EXPERIENCE</text>
+          </g>
         </g>
       </g>
-      <path d="M96 222 Q160 196 224 190 L112 226" fill="none" className="stroke-primary" strokeWidth="6"
+      <path data-scribble d="M96 222 Q160 196 224 190 L112 226" fill="none" className="stroke-primary" strokeWidth="6"
         strokeLinecap="round" strokeLinejoin="round" />
 
       <g transform="translate(115 303) rotate(-14)">
         <g data-exp-bubble style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
-          <path d="M-57-42 H45 Q57-42 57-30 V30 Q57 42 45 42 H36 L48 60 L14 42 H-45 Q-57 42-57 30 V-30 Q-57-42-45-42Z"
-            className="fill-ink stroke-forest" strokeWidth="4" strokeLinejoin="round" />
-          <g fill="none" className="stroke-primary" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M-17-15 L-31 0 L-17 15 M7-20 L-7 20 M17-15 L31 0 L17 15" />
+          <g data-bob="8" style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+            <path d="M-57-42 H45 Q57-42 57-30 V30 Q57 42 45 42 H36 L48 60 L14 42 H-45 Q-57 42-57 30 V-30 Q-57-42-45-42Z"
+              className="fill-ink stroke-forest" strokeWidth="4" strokeLinejoin="round" />
+            <g fill="none" className="stroke-primary" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M-17-15 L-31 0 L-17 15 M7-20 L-7 20 M17-15 L31 0 L17 15" />
+            </g>
           </g>
         </g>
       </g>
       <g data-exp-badge style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
-        <StarTile x={97} y={463} rotate={8} />
+        <g data-bob="5" style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+          <StarTile x={97} y={463} rotate={8} />
+        </g>
       </g>
 
       <g className="stroke-sun" strokeWidth="11" strokeLinecap="round">
@@ -256,7 +268,7 @@ function ExperienceTitle() {
           <rect x="-20" y="-150" width="600" height="200" fill="url(#exp-fade-g)" />
         </mask>
       </defs>
-      <path d="M680 362 C750 345 830 340 892 343 L735 372 C770 362 805 360 838 362" fill="none"
+      <path data-scribble d="M680 362 C750 345 830 340 892 343 L735 372 C770 362 805 360 838 362" fill="none"
         className="stroke-primary" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   )
@@ -318,12 +330,111 @@ function JobCard({ job, tilt }: { job: Job; tilt: string }) {
 
 export function Experience() {
   const sectionRef = useRef<HTMLElement>(null)
+  const certFrameRef = useRef<HTMLDivElement>(null)
+  const certCaptionRef = useRef<HTMLDivElement>(null)
+  const slideDirRef = useRef<1 | -1>(1)
+  const hasMountedCert = useRef(false)
+  const dragStateRef = useRef<{ active: boolean; startX: number; dx: number }>({
+    active: false,
+    startX: 0,
+    dx: 0,
+  })
   const [certIndex, setCertIndex] = useState(0)
 
   const total = CERTIFICATES.length
   const activeCert = CERTIFICATES[certIndex]
   const prevIdx = (certIndex - 1 + total) % total
   const nextIdx = (certIndex + 1) % total
+
+  function goToCert(nextIndex: number, dir: 1 | -1) {
+    slideDirRef.current = dir
+    setCertIndex(nextIndex)
+  }
+
+  function handlePointerDown(e: PointerEvent<HTMLDivElement>) {
+    if (e.button !== 0 && e.pointerType === 'mouse') return
+    dragStateRef.current = { active: true, startX: e.clientX, dx: 0 }
+    e.currentTarget.setPointerCapture(e.pointerId)
+  }
+
+  function handlePointerMove(e: PointerEvent<HTMLDivElement>) {
+    const state = dragStateRef.current
+    if (!state.active) return
+    const dx = e.clientX - state.startX
+    state.dx = dx
+    const card = certFrameRef.current
+    if (card) {
+      card.style.transform = `translate3d(${dx * 0.45}px, 0, 0) rotate(${dx * 0.018}deg)`
+    }
+  }
+
+  function finishDrag(e: PointerEvent<HTMLDivElement>) {
+    const state = dragStateRef.current
+    if (!state.active) return
+    state.active = false
+    const dx = state.dx
+    state.dx = 0
+    try {
+      e.currentTarget.releasePointerCapture(e.pointerId)
+    } catch {
+      // Ignore if pointer capture already released
+    }
+
+    const threshold = 55
+    if (Math.abs(dx) >= threshold) {
+      if (dx < 0) {
+        goToCert(nextIdx, 1)
+      } else {
+        goToCert(prevIdx, -1)
+      }
+      return
+    }
+
+    const card = certFrameRef.current
+    if (card) {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        card.style.transform = ''
+        return
+      }
+      animate(card, {
+        translateX: [dx * 0.45, 0],
+        rotate: [dx * 0.018, 0],
+        duration: 280,
+        ease: 'outBack(1.6)',
+      })
+    }
+  }
+
+  // Smooth directional slide animation whenever certificate index changes
+  useEffect(() => {
+    if (!hasMountedCert.current) {
+      hasMountedCert.current = true
+      return
+    }
+    const card = certFrameRef.current
+    if (!card) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      card.style.transform = ''
+      return
+    }
+    const dir = slideDirRef.current
+    animate(card, {
+      opacity: [0.3, 1],
+      translateX: [dir * 68, 0],
+      rotate: [dir * 2.5, 0],
+      scale: [0.96, 1],
+      duration: 380,
+      ease: 'outBack(1.3)',
+    })
+    if (certCaptionRef.current) {
+      animate(certCaptionRef.current, {
+        opacity: [0.35, 1],
+        translateY: [10, 0],
+        duration: 280,
+        ease: 'outQuad',
+      })
+    }
+  }, [certIndex])
 
   useEffect(() => {
     const el = sectionRef.current
@@ -347,64 +458,34 @@ export function Experience() {
         alternate: true,
       })
 
+      startAmbientBob(el)
+
       const observeOnce = (target: HTMLElement, onEnter: () => void) => {
-        let triggered = false
-        const fire = () => {
-          if (triggered) return
-          triggered = true
-          onEnter()
-        }
-        if (target.getBoundingClientRect().top < window.innerHeight * 0.94) {
-          fire()
-          return
-        }
-        const obs = new IntersectionObserver(
-          (entries) => {
-            for (const entry of entries) {
-              if (entry.isIntersecting || entry.boundingClientRect.top < window.innerHeight * 0.94) {
-                obs.disconnect()
-                fire()
-                break
-              }
-            }
-          },
-          { threshold: 0.08, rootMargin: '0px 0px -6% 0px' },
-        )
-        obs.observe(target)
-        observers.push(obs)
+        const obs = observeOnScreen(target, onEnter)
+        if (obs) observers.push(obs)
       }
 
-      // 1) Experience top intro block
-      const topBlock = el.querySelector<HTMLElement>('[data-exp-top]')
-      if (topBlock) {
-        const targets = topBlock.querySelectorAll<SVGElement | HTMLElement>(
-          '[data-exp-duo], [data-exp-badge], [data-exp-bubble], [data-exp-title], [data-exp-copy]',
-        )
-        for (const node of targets) node.style.opacity = '0'
+      // 1a) Experience illustration block
+      const artBlock = el.querySelector<HTMLElement>('[data-exp-art-block]')
+      if (artBlock) {
+        for (const node of artBlock.querySelectorAll<SVGElement | HTMLElement>(
+          '[data-exp-duo], [data-exp-badge], [data-exp-bubble]',
+        )) {
+          node.style.opacity = '0'
+        }
+        prepareScribbles(artBlock)
 
-        observeOnce(topBlock, () => {
+        observeOnce(artBlock, () => {
           const tl = createTimeline()
-          tl.add(topBlock.querySelectorAll('[data-exp-title]'), {
+          tl.add(artBlock.querySelectorAll('[data-exp-duo]'), {
             opacity: [0, 1],
-            translateY: [28, 0],
-            scale: [0.94, 1],
-            duration: 480,
-            delay: stagger(85),
+            translateY: [38, 0],
+            scale: [0.93, 1],
+            duration: 560,
             ease: 'outBack(1.3)',
           })
           tl.add(
-            topBlock.querySelectorAll('[data-exp-duo]'),
-            {
-              opacity: [0, 1],
-              translateY: [38, 0],
-              scale: [0.93, 1],
-              duration: 560,
-              ease: 'outBack(1.3)',
-            },
-            100,
-          )
-          tl.add(
-            topBlock.querySelectorAll('[data-exp-badge]'),
+            artBlock.querySelectorAll('[data-exp-badge]'),
             {
               opacity: [0, 1],
               scale: [0.75, 1],
@@ -413,10 +494,10 @@ export function Experience() {
               delay: stagger(90),
               ease: 'outBack(1.6)',
             },
-            240,
+            180,
           )
           tl.add(
-            topBlock.querySelectorAll('[data-exp-bubble]'),
+            artBlock.querySelectorAll('[data-exp-bubble]'),
             {
               opacity: [0, 1],
               translateX: [-24, 0],
@@ -424,10 +505,34 @@ export function Experience() {
               duration: 460,
               ease: 'outBack(1.6)',
             },
-            300,
+            240,
           )
+          drawScribbles(artBlock, { delay: 320, duration: 680 })
+        })
+      }
+
+      // 1b) Experience title/copy block
+      const copyBlock = el.querySelector<HTMLElement>('[data-exp-copy-block]')
+      if (copyBlock) {
+        for (const node of copyBlock.querySelectorAll<SVGElement | HTMLElement>(
+          '[data-exp-title], [data-exp-copy]',
+        )) {
+          node.style.opacity = '0'
+        }
+        prepareScribbles(copyBlock)
+
+        observeOnce(copyBlock, () => {
+          const tl = createTimeline()
+          tl.add(copyBlock.querySelectorAll('[data-exp-title]'), {
+            opacity: [0, 1],
+            translateY: [28, 0],
+            scale: [0.94, 1],
+            duration: 480,
+            delay: stagger(85),
+            ease: 'outBack(1.3)',
+          })
           tl.add(
-            topBlock.querySelectorAll('[data-exp-copy]'),
+            copyBlock.querySelectorAll('[data-exp-copy]'),
             {
               opacity: [0, 1],
               translateY: [18, 0],
@@ -435,8 +540,9 @@ export function Experience() {
               delay: stagger(75),
               ease: 'outQuad',
             },
-            220,
+            180,
           )
+          drawScribbles(copyBlock, { delay: 300, duration: 760 })
         })
       }
 
@@ -454,64 +560,58 @@ export function Experience() {
         })
       })
 
-      // 3) Certificates section
-      const certsBlock = el.querySelector<HTMLElement>('#sertifikat')
-      if (certsBlock) {
-        const certEls = certsBlock.querySelectorAll<HTMLElement>(
-          '[data-cert-heading], [data-cert-note], [data-cert-marquee], [data-cert-stage], [data-cert-caption]',
-        )
-        for (const node of certEls) node.style.opacity = '0'
-
-        observeOnce(certsBlock, () => {
-          const tl = createTimeline()
-          tl.add(certsBlock.querySelectorAll('[data-cert-heading]'), {
+      // 3) Certificates pieces individually triggered when they enter the screen
+      const certHeading = el.querySelector<HTMLElement>('[data-cert-heading-block]')
+      if (certHeading) {
+        certHeading.style.opacity = '0'
+        observeOnce(certHeading, () => {
+          animate(certHeading, {
             opacity: [0, 1],
-            translateY: [28, 0],
-            scale: [0.94, 1],
+            translateY: [26, 0],
+            scale: [0.95, 1],
             duration: 500,
             ease: 'outBack(1.3)',
           })
-          tl.add(
-            certsBlock.querySelectorAll('[data-cert-note]'),
-            {
-              opacity: [0, 1],
-              translateY: [16, 0],
-              duration: 420,
-              ease: 'outQuad',
-            },
-            120,
-          )
-          tl.add(
-            certsBlock.querySelectorAll('[data-cert-marquee]'),
-            {
-              opacity: [0, 1],
-              translateX: [-28, 0],
-              duration: 520,
-              ease: 'outQuad',
-            },
-            180,
-          )
-          tl.add(
-            certsBlock.querySelectorAll('[data-cert-stage]'),
-            {
-              opacity: [0, 1],
-              translateY: [30, 0],
-              scale: [0.95, 1],
-              duration: 560,
-              ease: 'outBack(1.25)',
-            },
-            240,
-          )
-          tl.add(
-            certsBlock.querySelectorAll('[data-cert-caption]'),
-            {
-              opacity: [0, 1],
-              translateY: [16, 0],
-              duration: 420,
-              ease: 'outQuad',
-            },
-            380,
-          )
+        })
+      }
+
+      const certMarquee = el.querySelector<HTMLElement>('[data-cert-marquee]')
+      if (certMarquee) {
+        certMarquee.style.opacity = '0'
+        observeOnce(certMarquee, () => {
+          animate(certMarquee, {
+            opacity: [0, 1],
+            translateX: [-28, 0],
+            duration: 500,
+            ease: 'outQuad',
+          })
+        })
+      }
+
+      const certStage = el.querySelector<HTMLElement>('[data-cert-stage]')
+      if (certStage) {
+        certStage.style.opacity = '0'
+        observeOnce(certStage, () => {
+          animate(certStage, {
+            opacity: [0, 1],
+            translateY: [30, 0],
+            scale: [0.95, 1],
+            duration: 540,
+            ease: 'outBack(1.25)',
+          })
+        })
+      }
+
+      const certCaption = el.querySelector<HTMLElement>('[data-cert-caption-block]')
+      if (certCaption) {
+        certCaption.style.opacity = '0'
+        observeOnce(certCaption, () => {
+          animate(certCaption, {
+            opacity: [0, 1],
+            translateY: [16, 0],
+            duration: 420,
+            ease: 'outQuad',
+          })
         })
       }
     })
@@ -532,11 +632,11 @@ export function Experience() {
       <div className="mx-auto max-w-[1100px] px-5 py-12 md:py-20">
         <div data-exp-top className="grid items-center gap-8 lg:grid-cols-2">
           {/* Di HP ilustrasi ada di bawah teks */}
-          <div className="order-2 lg:order-none">
+          <div data-exp-art-block className="order-2 lg:order-none">
             <ExperienceArt />
           </div>
 
-          <div className="text-center lg:text-left">
+          <div data-exp-copy-block className="text-center lg:text-left">
             <h2 id="experience-heading" className="sr-only">Perjalanan karir saya</h2>
             <ExperienceTitle />
             <p data-exp-copy className="mx-auto mt-3 max-w-[44ch] text-base leading-relaxed text-muted md:text-lg lg:mx-0">
@@ -573,13 +673,13 @@ export function Experience() {
         className="relative scroll-mt-16 overflow-x-clip bg-canvas py-16 md:py-24"
       >
 
-        <div className="relative mx-auto max-w-[1200px] px-6 text-center">
-          <h2 data-cert-heading className="font-display text-[clamp(2.5rem,6.5vw,4.5rem)] leading-none text-ink uppercase">
+        <div data-cert-heading-block className="relative mx-auto max-w-[1200px] px-6 text-center">
+          <h2 className="font-display text-[clamp(2.5rem,6.5vw,4.5rem)] leading-none text-ink uppercase">
             <span className="inline-block -rotate-2">
               <GrainText>Sertifikat &amp; Pencapaian</GrainText>
             </span>
           </h2>
-          <p data-cert-note className="mx-auto mt-2 max-w-[56ch] text-sm text-muted">{SITE.experience.certsNote}</p>
+          <p className="mx-auto mt-2 max-w-[56ch] text-sm text-muted">{SITE.experience.certsNote}</p>
         </div>
 
         {/* Giant scrolling background marquee words */}
@@ -610,7 +710,7 @@ export function Experience() {
             {/* Left peek card */}
             <button
               type="button"
-              onClick={() => setCertIndex(prevIdx)}
+              onClick={() => goToCert(prevIdx, -1)}
               aria-label={`Lihat sertifikat sebelumnya: ${CERTIFICATES[prevIdx].title}`}
               className="relative hidden w-[220px] shrink-0 -rotate-3 cursor-pointer overflow-hidden rounded-lg border-2 border-ink bg-forest p-2 opacity-75 shadow-card transition-[transform,opacity] duration-200 hover:opacity-100 lg:block"
             >
@@ -623,15 +723,22 @@ export function Experience() {
             {/* Prev button */}
             <button
               type="button"
-              onClick={() => setCertIndex(prevIdx)}
+              onClick={() => goToCert(prevIdx, -1)}
               aria-label="Sertifikat sebelumnya"
               className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border-2 border-ink bg-paper text-ink shadow-btn-outline transition-[transform,box-shadow] duration-150"
             >
               <ChevronLeft className="h-5 w-5" strokeWidth={2.2} />
             </button>
 
-            {/* Active certificate frame */}
-            <div className="relative w-full max-w-[660px] overflow-hidden rounded-lg border-2 border-ink bg-forest p-2.5 shadow-panel md:p-3">
+            {/* Active certificate frame (draggable / swipeable) */}
+            <div
+              ref={certFrameRef}
+              onPointerDown={handlePointerDown}
+              onPointerMove={handlePointerMove}
+              onPointerUp={finishDrag}
+              onPointerCancel={finishDrag}
+              className="relative w-full max-w-[660px] cursor-grab touch-pan-y select-none overflow-hidden rounded-lg border-2 border-ink bg-forest p-2.5 shadow-panel active:cursor-grabbing md:p-3"
+            >
               <Grain color={DARK} opacity={0.45} />
               <div className="relative mb-2 flex items-center justify-between px-1.5">
                 <div className="flex items-center gap-1.5" aria-hidden="true">
@@ -643,7 +750,7 @@ export function Experience() {
                   {activeCert.code} · {activeCert.year}
                 </span>
               </div>
-              <div className="relative">
+              <div className="pointer-events-none relative">
                 <CertificateCardVisual cert={activeCert} />
               </div>
             </div>
@@ -651,7 +758,7 @@ export function Experience() {
             {/* Next button */}
             <button
               type="button"
-              onClick={() => setCertIndex(nextIdx)}
+              onClick={() => goToCert(nextIdx, 1)}
               aria-label="Sertifikat berikutnya"
               className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border-2 border-ink bg-paper text-ink shadow-btn-outline transition-[transform,box-shadow] duration-150"
             >
@@ -661,7 +768,7 @@ export function Experience() {
             {/* Right peek card */}
             <button
               type="button"
-              onClick={() => setCertIndex(nextIdx)}
+              onClick={() => goToCert(nextIdx, 1)}
               aria-label={`Lihat sertifikat berikutnya: ${CERTIFICATES[nextIdx].title}`}
               className="relative hidden w-[220px] shrink-0 rotate-3 cursor-pointer overflow-hidden rounded-lg border-2 border-ink bg-forest p-2 opacity-75 shadow-card transition-[transform,opacity] duration-200 hover:opacity-100 lg:block"
             >
@@ -673,12 +780,14 @@ export function Experience() {
           </div>
 
           {/* Caption + dots */}
-          <div data-cert-caption className="mx-auto mt-8 flex max-w-2xl flex-col items-center gap-3 text-center">
-            <div className="flex flex-wrap items-center justify-center gap-2">
-              <Tag variant={activeCert.badgeColor}>{activeCert.category}</Tag>
-              <h3 className="font-sans text-lg font-bold text-ink md:text-xl">{activeCert.title}</h3>
+          <div data-cert-caption-block className="mx-auto mt-8 flex max-w-2xl flex-col items-center gap-3 text-center">
+            <div ref={certCaptionRef} className="flex flex-col items-center gap-3">
+              <div className="flex flex-wrap items-center justify-center gap-2">
+                <Tag variant={activeCert.badgeColor}>{activeCert.category}</Tag>
+                <h3 className="font-sans text-lg font-bold text-ink md:text-xl">{activeCert.title}</h3>
+              </div>
+              <p className="max-w-[54ch] text-sm text-muted md:text-base">{activeCert.description}</p>
             </div>
-            <p className="max-w-[54ch] text-sm text-muted md:text-base">{activeCert.description}</p>
 
             <div className="mt-2 flex items-center gap-2.5" role="tablist" aria-label="Pilih slide sertifikat">
               {CERTIFICATES.map((cert, idx) => (
@@ -688,7 +797,7 @@ export function Experience() {
                   role="tab"
                   aria-selected={idx === certIndex}
                   aria-label={`Tampilkan ${cert.title}`}
-                  onClick={() => setCertIndex(idx)}
+                  onClick={() => goToCert(idx, idx > certIndex ? 1 : -1)}
                   className={`h-3 cursor-pointer rounded-full border-2 border-ink transition-[width,background-color] duration-200 ${
                     idx === certIndex ? 'w-8 bg-primary' : 'w-3 bg-paper hover:bg-lime'
                   }`}

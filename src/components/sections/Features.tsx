@@ -3,6 +3,7 @@ import { animate, createScope, createTimeline, stagger } from 'animejs'
 import { ArrowUpRight, Code2 } from 'lucide-react'
 import { PROJECTS } from '../../data/projects'
 import { SITE } from '../../data/site'
+import { observeOnScreen, startAmbientBob } from '../../utils/motion'
 import waveArt from '../../assets/projects-wave.webp'
 import { Button } from '../ui/Button'
 import { MonkeyMascot, type MonkeyPose } from '../ui/MonkeyMascot'
@@ -80,35 +81,45 @@ function Headline({ ids, mobile = false }: { ids: Ids; mobile?: boolean }) {
       {!mobile && (
         <g>
           <g data-feat-sticker-l style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
-            <Card ids={ids} x={120} y={188} w={175} h={54} rotate={-15} fill="fill-paper">
-              <path d="M-68-12 h12 l5 5 h13 v19 h-30z" className="fill-primary stroke-ink" strokeWidth="4" strokeLinejoin="round" />
-              <text x="22" y="6" textAnchor="middle" fontSize="18" fontWeight="800" className="fill-ink font-sans">PROJECTS</text>
-            </Card>
+            <g data-bob="7" style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+              <Card ids={ids} x={120} y={188} w={175} h={54} rotate={-15} fill="fill-paper">
+                <path d="M-68-12 h12 l5 5 h13 v19 h-30z" className="fill-primary stroke-ink" strokeWidth="4" strokeLinejoin="round" />
+                <text x="22" y="6" textAnchor="middle" fontSize="18" fontWeight="800" className="fill-ink font-sans">PROJECTS</text>
+              </Card>
+            </g>
           </g>
           <g data-feat-sticker-l style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
-            <Card ids={ids} x={142} y={350} w={112} h={88} rotate={-21} fill="fill-ink">
-              <g fill="none" className="stroke-primary" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M-19-11 L-33 4 L-19 19 M7-16 L-7 24 M19-11 L33 4 L19 19" />
-              </g>
-            </Card>
+            <g data-bob="8" style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+              <Card ids={ids} x={142} y={350} w={112} h={88} rotate={-21} fill="fill-ink">
+                <g fill="none" className="stroke-primary" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M-19-11 L-33 4 L-19 19 M7-16 L-7 24 M19-11 L33 4 L19 19" />
+                </g>
+              </Card>
+            </g>
           </g>
           <g data-feat-sticker-r style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
-            <Card ids={ids} x={1412} y={240} w={142} h={114} rotate={15} fill="fill-ink">
-              <path d="M-48 34 L-14-20 L6 10 L18-4 L46 34Z" className="fill-primary" />
-              <circle cx="22" cy="-18" r="9" className="fill-primary" />
-            </Card>
+            <g data-bob="8" style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+              <Card ids={ids} x={1412} y={240} w={142} h={114} rotate={15} fill="fill-ink">
+                <path d="M-48 34 L-14-20 L6 10 L18-4 L46 34Z" className="fill-primary" />
+                <circle cx="22" cy="-18" r="9" className="fill-primary" />
+              </Card>
+            </g>
           </g>
           <g data-feat-sticker-r style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
-            <Card ids={ids} x={1366} y={390} w={128} h={102} rotate={14} fill="fill-paper">
-              <g textAnchor="middle" fontSize="23" fontWeight="800" className="fill-ink font-sans">
-                <text y="-18">BUILD</text>
-                <text y="9">EXPLORE</text>
-                <text y="36">LEARN</text>
-              </g>
-            </Card>
+            <g data-bob="6" style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+              <Card ids={ids} x={1366} y={390} w={128} h={102} rotate={14} fill="fill-paper">
+                <g textAnchor="middle" fontSize="23" fontWeight="800" className="fill-ink font-sans">
+                  <text y="-18">BUILD</text>
+                  <text y="9">EXPLORE</text>
+                  <text y="36">LEARN</text>
+                </g>
+              </Card>
+            </g>
           </g>
-          <path d="M1404 440 L1446 466 L1426 470 L1437 489 L1423 496 L1413 476 L1400 488Z"
-            className="fill-paper stroke-ink" strokeWidth="5" strokeLinejoin="round" />
+          <g data-bob="5" style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+            <path d="M1404 440 L1446 466 L1426 470 L1437 489 L1423 496 L1413 476 L1400 488Z"
+              className="fill-paper stroke-ink" strokeWidth="5" strokeLinejoin="round" />
+          </g>
           <Twinkle x={178} y={232} />
           <Twinkle x={1453} y={152} />
           <Twinkle x={1467} y={360} />
@@ -148,31 +159,11 @@ export function Features() {
         alternate: true,
       })
 
+      startAmbientBob(el)
+
       const observeOnce = (target: HTMLElement, onEnter: () => void) => {
-        let triggered = false
-        const fire = () => {
-          if (triggered) return
-          triggered = true
-          onEnter()
-        }
-        if (target.getBoundingClientRect().top < window.innerHeight * 0.94) {
-          fire()
-          return
-        }
-        const obs = new IntersectionObserver(
-          (entries) => {
-            for (const entry of entries) {
-              if (entry.isIntersecting || entry.boundingClientRect.top < window.innerHeight * 0.94) {
-                obs.disconnect()
-                fire()
-                break
-              }
-            }
-          },
-          { threshold: 0.08, rootMargin: '0px 0px -6% 0px' },
-        )
-        obs.observe(target)
-        observers.push(obs)
+        const obs = observeOnScreen(target, onEnter)
+        if (obs) observers.push(obs)
       }
 
       // Poster heading entrance

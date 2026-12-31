@@ -1,8 +1,13 @@
-import { useId, type ReactNode } from 'react'
-import { animate, createTimeline, stagger } from 'animejs'
+import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { animate, createScope, createTimeline, stagger } from 'animejs'
 import duo from '../../assets/about-duo.webp'
 import { ABOUT } from '../../data/about'
-import { useSectionEnter } from '../../hooks/useSectionEnter'
+import {
+  drawScribbles,
+  observeOnScreen,
+  prepareScribbles,
+  startAmbientBob,
+} from '../../utils/motion'
 
 const FRAME = 'M1124 196 Q1125 180 1141 182 L1498 214 Q1515 216 1513 233 L1482 680 Q1481 694 1466 694 L1088 704 Q1070 704 1072 688 Z'
 const SCREEN = 'M1134 193 L1502 226 L1471 682 L1083 692 Z'
@@ -29,6 +34,7 @@ function Plus({ x, y }: { x: number; y: number }) {
 }
 
 export function About() {
+  const root = useRef<HTMLElement>(null)
   const uid = useId().replace(/:/g, '')
   const grain: GrainIds = {
     dots: `dots-${uid}`,
@@ -37,8 +43,17 @@ export function About() {
     title: `title-${uid}`,
   }
 
-  const root = useSectionEnter<HTMLElement>({
-    onReady: (el) => {
+  useEffect(() => {
+    const el = root.current
+    if (!el) return
+    const observers: IntersectionObserver[] = []
+
+    const scope = createScope({
+      root,
+      mediaQueries: { reduceMotion: '(prefers-reduced-motion: reduce)' },
+    }).add((self) => {
+      if (self?.matches.reduceMotion) return
+
       animate('[data-twinkle]', {
         scale: [0.7, 1.15],
         rotate: [-8, 8],
@@ -49,94 +64,113 @@ export function About() {
         alternate: true,
       })
 
-      for (const node of el.querySelectorAll<SVGElement | HTMLElement>(
-        '[data-about-art], [data-about-badge-l], [data-about-badge-r], [data-about-title], [data-about-copy], [data-about-scribble]',
-      )) {
-        node.style.opacity = '0'
+      startAmbientBob(el)
+
+      const artGroup = el.querySelector<HTMLElement>('[data-about-art-block]')
+      if (artGroup) {
+        const nodes = artGroup.querySelectorAll<SVGElement | HTMLElement>(
+          '[data-about-art], [data-about-badge-l], [data-about-badge-r]',
+        )
+        for (const node of nodes) node.style.opacity = '0'
+        prepareScribbles(artGroup)
+
+        const obs = observeOnScreen(artGroup, () => {
+          const tl = createTimeline()
+          tl.add(artGroup.querySelectorAll('[data-about-art]'), {
+            opacity: [0, 1],
+            translateY: [38, 0],
+            scale: [0.94, 1],
+            duration: 560,
+            ease: 'outBack(1.25)',
+          })
+          tl.add(
+            artGroup.querySelectorAll('[data-about-badge-l]'),
+            {
+              opacity: [0, 1],
+              translateX: [-24, 0],
+              translateY: [14, 0],
+              rotate: [-10, 0],
+              duration: 460,
+              ease: 'outBack(1.5)',
+            },
+            180,
+          )
+          tl.add(
+            artGroup.querySelectorAll('[data-about-badge-r]'),
+            {
+              opacity: [0, 1],
+              translateX: [24, 0],
+              translateY: [14, 0],
+              rotate: [10, 0],
+              duration: 460,
+              delay: stagger(80),
+              ease: 'outBack(1.5)',
+            },
+            220,
+          )
+          drawScribbles(artGroup, { delay: 340, duration: 700 })
+        })
+        if (obs) observers.push(obs)
       }
-    },
-    onEnter: () => {
-      const tl = createTimeline()
 
-      tl.add('[data-about-title]', {
-        opacity: [0, 1],
-        translateY: [28, 0],
-        scale: [0.95, 1],
-        duration: 500,
-        delay: stagger(90),
-        ease: 'outBack(1.3)',
-      })
+      const copyGroup = el.querySelector<HTMLElement>('[data-about-copy-block]')
+      if (copyGroup) {
+        const nodes = copyGroup.querySelectorAll<SVGElement | HTMLElement>(
+          '[data-about-title], [data-about-badge-l], [data-about-copy]',
+        )
+        for (const node of nodes) node.style.opacity = '0'
+        prepareScribbles(copyGroup)
 
-      tl.add(
-        '[data-about-art]',
-        {
-          opacity: [0, 1],
-          translateY: [38, 0],
-          scale: [0.94, 1],
-          duration: 580,
-          ease: 'outBack(1.25)',
-        },
-        120,
-      )
+        const obs = observeOnScreen(copyGroup, () => {
+          const tl = createTimeline()
+          tl.add(copyGroup.querySelectorAll('[data-about-badge-l]'), {
+            opacity: [0, 1],
+            scale: [0.82, 1],
+            rotate: [-8, 0],
+            duration: 440,
+            ease: 'outBack(1.5)',
+          })
+          tl.add(
+            copyGroup.querySelectorAll('[data-about-title]'),
+            {
+              opacity: [0, 1],
+              translateY: [28, 0],
+              scale: [0.95, 1],
+              duration: 500,
+              delay: stagger(90),
+              ease: 'outBack(1.3)',
+            },
+            80,
+          )
+          tl.add(
+            copyGroup.querySelectorAll('[data-about-copy]'),
+            {
+              opacity: [0, 1],
+              translateY: [20, 0],
+              duration: 440,
+              ease: 'outQuad',
+            },
+            220,
+          )
+          drawScribbles(copyGroup, { delay: 360, duration: 780 })
+        })
+        if (obs) observers.push(obs)
+      }
+    })
 
-      tl.add(
-        '[data-about-badge-l]',
-        {
-          opacity: [0, 1],
-          translateX: [-24, 0],
-          translateY: [14, 0],
-          rotate: [-10, 0],
-          duration: 460,
-          delay: stagger(80),
-          ease: 'outBack(1.5)',
-        },
-        240,
-      )
-
-      tl.add(
-        '[data-about-badge-r]',
-        {
-          opacity: [0, 1],
-          translateX: [24, 0],
-          translateY: [14, 0],
-          rotate: [10, 0],
-          duration: 460,
-          delay: stagger(80),
-          ease: 'outBack(1.5)',
-        },
-        280,
-      )
-
-      tl.add(
-        '[data-about-copy]',
-        {
-          opacity: [0, 1],
-          translateY: [20, 0],
-          duration: 460,
-          ease: 'outQuad',
-        },
-        260,
-      )
-
-      tl.add(
-        '[data-about-scribble]',
-        {
-          opacity: [0, 1],
-          translateX: [-16, 0],
-          duration: 420,
-          ease: 'outQuad',
-        },
-        400,
-      )
-    },
-  })
+    return () => {
+      for (const obs of observers) obs.disconnect()
+      scope.revert()
+    }
+  }, [])
 
   return (
     <section id="tentang" ref={root} className="relative overflow-x-clip bg-canvas text-ink">
 
       <div className="relative mx-auto grid max-w-[1280px] items-center gap-8 px-4 py-12 sm:px-6 md:grid-cols-[85fr_83fr] md:py-24">
         {/* Foto di dalam jendela + maskot */}
-        <svg viewBox="905 125 895 635" role="img" aria-label={ABOUT.photoAlt} className="order-2 mx-auto block h-auto w-full max-w-[560px] md:order-none md:max-w-none">
+        <div data-about-art-block className="order-2 md:order-none">
+        <svg viewBox="905 125 895 635" role="img" aria-label={ABOUT.photoAlt} className="mx-auto block h-auto w-full max-w-[560px] md:max-w-none">
           <defs>
             {/* Titik mengikuti warna bentuk aslinya */}
             <filter id={grain.dots} x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
@@ -188,15 +222,17 @@ export function About() {
           {/* Badge code */}
           <g transform="translate(1040 325) rotate(-13)">
             <g data-about-badge-l style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
-              <rect x="-55" y="-33" width="122" height="80" rx="14" className="fill-forest" />
-              <rect x="-61" y="-40" width="122" height="80" rx="14" className="fill-ink" />
-              <Grain ids={grain}>
-                <rect x="-61" y="-40" width="122" height="80" rx="14" className="fill-primary" />
-              </Grain>
-              <g className="fill-none stroke-primary" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M-16-15 L-31 0 L-16 15" />
-                <path d="M7-19 L-7 19" />
-                <path d="M16-15 L31 0 L16 15" />
+              <g data-bob="7" style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+                <rect x="-55" y="-33" width="122" height="80" rx="14" className="fill-forest" />
+                <rect x="-61" y="-40" width="122" height="80" rx="14" className="fill-ink" />
+                <Grain ids={grain}>
+                  <rect x="-61" y="-40" width="122" height="80" rx="14" className="fill-primary" />
+                </Grain>
+                <g className="fill-none stroke-primary" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M-16-15 L-31 0 L-16 15" />
+                  <path d="M7-19 L-7 19" />
+                  <path d="M16-15 L31 0 L16 15" />
+                </g>
               </g>
             </g>
           </g>
@@ -209,29 +245,33 @@ export function About() {
           {/* Stiker ajakan */}
           <g transform="translate(1650 251) rotate(-8)">
             <g data-about-badge-r style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
-              <rect x="-76" y="-31" width="166" height="76" rx="14" className="fill-ink" />
-              <rect x="-83" y="-38" width="166" height="76" rx="14" className="fill-paper stroke-ink" strokeWidth="5" />
-              <Grain ids={grain} opacity={0.2}>
-                <rect x="-83" y="-38" width="166" height="76" rx="14" className="fill-forest" />
-              </Grain>
-              <g textAnchor="middle" fontSize="15.5" fontWeight="800" className="fill-ink font-sans">
-                <text y="-6">LET’S BUILD</text>
-                <text y="19">SOMETHING COOL!</text>
+              <g data-bob="6" style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+                <rect x="-76" y="-31" width="166" height="76" rx="14" className="fill-ink" />
+                <rect x="-83" y="-38" width="166" height="76" rx="14" className="fill-paper stroke-ink" strokeWidth="5" />
+                <Grain ids={grain} opacity={0.2}>
+                  <rect x="-83" y="-38" width="166" height="76" rx="14" className="fill-forest" />
+                </Grain>
+                <g textAnchor="middle" fontSize="15.5" fontWeight="800" className="fill-ink font-sans">
+                  <text y="-6">LET’S BUILD</text>
+                  <text y="19">SOMETHING COOL!</text>
+                </g>
+                <path data-scribble d="M-62 52 L48 44 L-8 58 L30 56" fill="none" className="stroke-primary" strokeWidth="7"
+                  strokeLinecap="round" strokeLinejoin="round" />
               </g>
-              <path d="M-62 52 L48 44 L-8 58 L30 56" fill="none" className="stroke-primary" strokeWidth="7"
-                strokeLinecap="round" strokeLinejoin="round" />
             </g>
           </g>
 
           {/* Stiker bintang */}
           <g transform="translate(1717 660) rotate(12)">
             <g data-about-badge-r style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
-              <rect x="-28" y="-27" width="68" height="68" rx="13" className="fill-forest" />
-              <rect x="-34" y="-34" width="68" height="68" rx="13" className="fill-paper stroke-ink" strokeWidth="5" />
-              <Grain ids={grain} opacity={0.25}>
-                <rect x="-34" y="-34" width="68" height="68" rx="13" className="fill-forest" />
-              </Grain>
-              <path d="M0-20 Q4-4 20 0 Q4 4 0 20 Q-4 4-20 0 Q-4-4 0-20Z" className="fill-ink" />
+              <g data-bob="5" style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+                <rect x="-28" y="-27" width="68" height="68" rx="13" className="fill-forest" />
+                <rect x="-34" y="-34" width="68" height="68" rx="13" className="fill-paper stroke-ink" strokeWidth="5" />
+                <Grain ids={grain} opacity={0.25}>
+                  <rect x="-34" y="-34" width="68" height="68" rx="13" className="fill-forest" />
+                </Grain>
+                <path d="M0-20 Q4-4 20 0 Q4 4 0 20 Q-4 4-20 0 Q-4-4 0-20Z" className="fill-ink" />
+              </g>
             </g>
           </g>
 
@@ -243,8 +283,9 @@ export function About() {
           <Plus x={990} y={478} />
           <Plus x={1652} y={404} />
         </svg>
+        </div>
 
-        <div>
+        <div data-about-copy-block>
           <h2 className="sr-only">About me: kenalan dulu</h2>
           <svg aria-hidden="true" viewBox="765 135 875 495" className="hidden h-auto w-full md:block">
             <g transform="translate(896 200) rotate(-5)">
@@ -281,8 +322,12 @@ export function About() {
             ))}
 
             <Plus x={1455} y={440} />
-            <path transform="translate(1506 505) rotate(-8)" d="M0 0 L78 40 L46 48 L68 80 L48 94 L27 60 L4 84Z"
-              className="fill-lime stroke-ink" strokeWidth="7" strokeLinejoin="round" />
+            <g transform="translate(1506 505) rotate(-8)">
+              <g data-bob="5" style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+                <path d="M0 0 L78 40 L46 48 L68 80 L48 94 L27 60 L4 84Z"
+                  className="fill-lime stroke-ink" strokeWidth="7" strokeLinejoin="round" />
+              </g>
+            </g>
           </svg>
 
           {/* Judul versi HP: disusun di tengah */}
@@ -325,8 +370,8 @@ export function About() {
           <p data-about-copy className="mx-auto mt-4 max-w-[34ch] text-center md:mx-0 md:text-left text-lg leading-relaxed text-muted md:ml-[14%] md:text-[1.35rem]">
             {ABOUT.text}
           </p>
-          <svg data-about-scribble aria-hidden="true" viewBox="955 725 290 70" className="mx-auto mt-5 block w-52 md:mx-0 md:ml-[18%] fill-none stroke-primary">
-            <path d="M965 775 C1050 748 1150 738 1228 740 L1025 782 C1080 766 1130 765 1175 768"
+          <svg aria-hidden="true" viewBox="955 725 290 70" className="mx-auto mt-5 block w-52 md:mx-0 md:ml-[18%] fill-none stroke-primary">
+            <path data-scribble d="M965 775 C1050 748 1150 738 1228 740 L1025 782 C1080 766 1130 765 1175 768"
               strokeWidth="11" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </div>

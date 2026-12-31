@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react'
 import { animate, createScope, createTimeline, stagger } from 'animejs'
 import duo from '../../assets/hero-duo.webp'
+import { drawScribbles, prepareScribbles, startAmbientBob } from '../../utils/motion'
 
 const TAGLINE = ['Turning ideas into', 'engaging digital', 'experiences.']
 
@@ -209,6 +210,7 @@ export function HeroArt({
         for (const node of targets) {
           node.style.opacity = '0'
         }
+        prepareScribbles(el)
       }
     })
 
@@ -327,6 +329,12 @@ export function HeroArt({
         },
         500,
       )
+
+      const el = root.current
+      if (el) {
+        drawScribbles(el, { delay: 420, duration: 760 })
+        startAmbientBob(el)
+      }
     })
 
     return () => {
@@ -406,63 +414,77 @@ export function HeroArt({
               <tspan key={line} x="1433" y={111 + i * 29}>{line}</tspan>
             ))}
           </text>
-          <path d="M1438 199 Q1490 186 1544 192 L1466 207 Q1490 202 1520 204" fill="none" pointerEvents="none"
+          <path data-scribble d="M1438 199 Q1490 186 1544 192 L1466 207 Q1490 202 1520 204" fill="none" pointerEvents="none"
             className="stroke-primary" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
         </g>
 
         {/* Badge PORTFOLIO MODE */}
         <g transform="translate(42 132) rotate(-11)">
           <g data-hero-float-left style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
-            <ModeBadge grain={grain} />
+            <g data-bob="6" style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+              <ModeBadge grain={grain} />
+            </g>
           </g>
         </g>
 
         {/* Tombol LET'S BUILD + kursor */}
         <g transform="translate(75 479) rotate(-9)">
           <g data-hero-float-fast style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
-            <BuildTag grain={grain} />
+            <g data-bob="5" style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+              <BuildTag grain={grain} />
+            </g>
           </g>
         </g>
 
         <g data-hero-float-left style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
-          <Window grain={grain} x={266} y={412} w={218} h={162} rotate={8}>
-            <path d="M24 116 L56 62 L70 84 L82 70 L108 116 Z" className="fill-primary" />
-            <circle cx="80" cy="57" r="8" className="fill-primary" />
-            {[58, 78, 98].map((y) => (
-              <rect key={y} x="120" y={y} width={y === 98 ? 54 : 74} height="8" rx="4" className="fill-teal" />
-            ))}
-            <rect x="24" y="130" width="160" height="8" rx="4" className="fill-muted" />
-          </Window>
+          <g data-bob="8" style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+            <Window grain={grain} x={266} y={412} w={218} h={162} rotate={8}>
+              <path d="M24 116 L56 62 L70 84 L82 70 L108 116 Z" className="fill-primary" />
+              <circle cx="80" cy="57" r="8" className="fill-primary" />
+              {[58, 78, 98].map((y) => (
+                <rect key={y} x="120" y={y} width={y === 98 ? 54 : 74} height="8" rx="4" className="fill-teal" />
+              ))}
+              <rect x="24" y="130" width="160" height="8" rx="4" className="fill-muted" />
+            </Window>
+          </g>
         </g>
 
         <g data-hero-float-fast style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
-          <Window grain={grain} x={338} y={617} w={134} h={98} rotate={-7}>
-            <rect x="20" y="45" width="64" height="11" rx="5.5" className="fill-sun" />
-            <rect x="20" y="65" width="90" height="7" rx="3.5" className="fill-teal" />
-            <rect x="20" y="80" width="58" height="7" rx="3.5" className="fill-muted" />
-          </Window>
+          <g data-bob="7" style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+            <Window grain={grain} x={338} y={617} w={134} h={98} rotate={-7}>
+              <rect x="20" y="45" width="64" height="11" rx="5.5" className="fill-sun" />
+              <rect x="20" y="65" width="90" height="7" rx="3.5" className="fill-teal" />
+              <rect x="20" y="80" width="58" height="7" rx="3.5" className="fill-muted" />
+            </Window>
+          </g>
         </g>
 
         <g data-hero-float-right style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
-          <Window grain={grain} x={1253} y={392} w={226} h={142} rotate={-10}>
-            <g fill="none" className="stroke-primary" strokeWidth="13" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M84 64 L58 88 L84 112" />
-              <path d="M126 58 L104 118" />
-              <path d="M144 64 L170 88 L144 112" />
-            </g>
-          </Window>
+          <g data-bob="8" style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+            <Window grain={grain} x={1253} y={392} w={226} h={142} rotate={-10}>
+              <g fill="none" className="stroke-primary" strokeWidth="13" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M84 64 L58 88 L84 112" />
+                <path d="M126 58 L104 118" />
+                <path d="M144 64 L170 88 L144 112" />
+              </g>
+            </Window>
+          </g>
         </g>
 
         {/* Stiker bintang */}
         <g transform="translate(1340 575) rotate(8)">
           <g data-hero-float-fast style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
-            <StarTile grain={grain} />
+            <g data-bob="6" style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+              <StarTile grain={grain} />
+            </g>
           </g>
         </g>
 
         <g transform="translate(1468 672) rotate(-8)">
           <g data-hero-float-right style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
-            <path d={CURSOR} transform="scale(1.15)" className="fill-lime stroke-ink" strokeWidth="5" strokeLinejoin="round" />
+            <g data-bob="5" style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+              <path d={CURSOR} transform="scale(1.15)" className="fill-lime stroke-ink" strokeWidth="5" strokeLinejoin="round" />
+            </g>
           </g>
         </g>
 
@@ -526,13 +548,15 @@ export function HeroArt({
               <tspan key={line} x="745" y={222 + i * 33}>{line}</tspan>
             ))}
           </text>
-          <path transform="translate(-690 112)" d="M1438 199 Q1490 186 1544 192 L1466 207 Q1490 202 1520 204" fill="none" pointerEvents="none"
+          <path data-scribble transform="translate(-690 112)" d="M1438 199 Q1490 186 1544 192 L1466 207 Q1490 202 1520 204" fill="none" pointerEvents="none"
             className="stroke-primary" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
         </g>
 
         <g transform="translate(80 264) rotate(-13) scale(1.3)">
           <g data-hero-float-left style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
-            <ModeBadge grain={grain} />
+            <g data-bob="6" style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+              <ModeBadge grain={grain} />
+            </g>
           </g>
         </g>
         <g pointerEvents="none" className="stroke-sun" strokeWidth="11" strokeLinecap="round">
@@ -541,39 +565,51 @@ export function HeroArt({
           <path d="M326 341 L355 346" />
         </g>
 
-        <TriangleCard grain={grain} />
+        <g data-bob="7" style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+          <TriangleCard grain={grain} />
+        </g>
         <g transform="translate(192 620) scale(.7)">
           <g data-hero-float-left style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
-            <Window grain={grain} x={0} y={0} w={218} h={162} rotate={8}>
-              <path d="M24 116 L56 62 L70 84 L82 70 L108 116 Z" className="fill-primary" />
-              <circle cx="80" cy="57" r="8" className="fill-primary" />
-              {[58, 78, 98].map((y) => (
-                <rect key={y} x="120" y={y} width={y === 98 ? 54 : 74} height="8" rx="4" className="fill-primary" />
-              ))}
-            </Window>
+            <g data-bob="9" style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+              <Window grain={grain} x={0} y={0} w={218} h={162} rotate={8}>
+                <path d="M24 116 L56 62 L70 84 L82 70 L108 116 Z" className="fill-primary" />
+                <circle cx="80" cy="57" r="8" className="fill-primary" />
+                {[58, 78, 98].map((y) => (
+                  <rect key={y} x="120" y={y} width={y === 98 ? 54 : 74} height="8" rx="4" className="fill-primary" />
+                ))}
+              </Window>
+            </g>
           </g>
         </g>
         <g transform="translate(796 602) scale(.68)">
           <g data-hero-float-right style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
-            <Window grain={grain} x={0} y={0} w={226} h={142} rotate={-10}>
-              <g fill="none" className="stroke-primary" strokeWidth="13" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M84 64 L58 88 L84 112" />
-                <path d="M126 58 L104 118" />
-                <path d="M144 64 L170 88 L144 112" />
-              </g>
-            </Window>
+            <g data-bob="9" style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+              <Window grain={grain} x={0} y={0} w={226} h={142} rotate={-10}>
+                <g fill="none" className="stroke-primary" strokeWidth="13" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M84 64 L58 88 L84 112" />
+                  <path d="M126 58 L104 118" />
+                  <path d="M144 64 L170 88 L144 112" />
+                </g>
+              </Window>
+            </g>
           </g>
         </g>
-        <Checklist grain={grain} />
+        <g data-bob="7" style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+          <Checklist grain={grain} />
+        </g>
 
         <g transform="translate(44 786) rotate(-9) scale(1.1)">
           <g data-hero-float-fast style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
-            <BuildTag grain={grain} />
+            <g data-bob="6" style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+              <BuildTag grain={grain} />
+            </g>
           </g>
         </g>
         <g transform="translate(918 874) rotate(8) scale(.8)">
           <g data-hero-float-fast style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
-            <StarTile grain={grain} />
+            <g data-bob="7" style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+              <StarTile grain={grain} />
+            </g>
           </g>
         </g>
         <path d={CURSOR} transform="translate(950 978) rotate(-8) scale(.95)" pointerEvents="none" className="fill-lime stroke-ink"

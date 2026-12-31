@@ -1,9 +1,14 @@
-import { useId, type ReactNode } from 'react'
-import { animate, createTimeline, stagger } from 'animejs'
+import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { animate, createScope, createTimeline, stagger } from 'animejs'
 import { Mail } from 'lucide-react'
 import monkey from '../../assets/contact-monkey.webp'
 import { SITE } from '../../data/site'
-import { useSectionEnter } from '../../hooks/useSectionEnter'
+import {
+  drawScribbles,
+  observeOnScreen,
+  prepareScribbles,
+  startAmbientBob,
+} from '../../utils/motion'
 import { Button } from '../ui/Button'
 
 const SOCIALS = [
@@ -69,12 +74,14 @@ function TitleArt({ ids, mobile = false }: { ids: GrainIds; mobile?: boolean }) 
       </g>
       <g transform={`translate(${mobile ? 560 : 333} ${mobile ? 140 : 172}) rotate(-9)`}>
         <g data-contact-badge style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
-          <rect x="-90" y="-34" width="190" height="76" rx="16" className="fill-ink" />
-          <rect x="-95" y="-39" width="190" height="76" rx="16" className="fill-paper stroke-ink" strokeWidth="5" />
-          <Grain ids={ids} fade>
-            <rect x="-95" y="-39" width="190" height="76" rx="16" className="fill-forest" />
-          </Grain>
-          <text y="12" textAnchor="middle" fontSize="35" fontWeight="800" className="fill-ink font-sans">KONTAK</text>
+          <g data-bob="5" style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+            <rect x="-90" y="-34" width="190" height="76" rx="16" className="fill-ink" />
+            <rect x="-95" y="-39" width="190" height="76" rx="16" className="fill-paper stroke-ink" strokeWidth="5" />
+            <Grain ids={ids} fade>
+              <rect x="-95" y="-39" width="190" height="76" rx="16" className="fill-forest" />
+            </Grain>
+            <text y="12" textAnchor="middle" fontSize="35" fontWeight="800" className="fill-ink font-sans">KONTAK</text>
+          </g>
         </g>
       </g>
       {lines.map((t) => (
@@ -93,20 +100,30 @@ function TitleArt({ ids, mobile = false }: { ids: GrainIds; mobile?: boolean }) 
           </g>
         </g>
       ))}
-      <path d={scribble} fill="none" className="stroke-primary" strokeWidth="11" strokeLinecap="round" strokeLinejoin="round" />
-      <g filter={`url(#${ids.dots})`} opacity="0.4">
-        <path d={scribble} fill="none" className="stroke-forest" strokeWidth="11" strokeLinecap="round" />
+      <path data-scribble d={scribble} fill="none" className="stroke-primary" strokeWidth="11" strokeLinecap="round" strokeLinejoin="round" />
+      <g filter={`url(#${ids.dots})`} opacity="0.4" pointerEvents="none" aria-hidden="true">
+        <path data-scribble d={scribble} fill="none" className="stroke-forest" strokeWidth="11" strokeLinecap="round" />
       </g>
     </svg>
   )
 }
 
 export function Contact() {
+  const sectionRef = useRef<HTMLElement>(null)
   const uid = useId().replace(/:/g, '')
   const grain: GrainIds = { dots: `dots-${uid}`, fade: `fade-${uid}`, halo: `halo-${uid}`, title: `title-${uid}` }
 
-  const sectionRef = useSectionEnter<HTMLElement>({
-    onReady: (el) => {
+  useEffect(() => {
+    const el = sectionRef.current
+    if (!el) return
+    const observers: IntersectionObserver[] = []
+
+    const scope = createScope({
+      root: sectionRef,
+      mediaQueries: { reduceMotion: '(prefers-reduced-motion: reduce)' },
+    }).add((self) => {
+      if (self?.matches.reduceMotion) return
+
       animate('[data-twinkle]', {
         scale: [0.7, 1.15],
         rotate: [-8, 8],
@@ -117,100 +134,115 @@ export function Contact() {
         alternate: true,
       })
 
-      for (const node of el.querySelectorAll<SVGElement | HTMLElement>(
-        '[data-contact-badge], [data-contact-title], [data-contact-copy], [data-contact-monkey], [data-contact-mail], [data-contact-plane], [data-contact-window]',
-      )) {
-        node.style.opacity = '0'
+      startAmbientBob(el)
+
+      const copyBlock = el.querySelector<HTMLElement>('[data-contact-left]')
+      if (copyBlock) {
+        const nodes = copyBlock.querySelectorAll<SVGElement | HTMLElement>(
+          '[data-contact-badge], [data-contact-title], [data-contact-copy]',
+        )
+        for (const node of nodes) node.style.opacity = '0'
+        prepareScribbles(copyBlock)
+
+        const obs = observeOnScreen(copyBlock, () => {
+          const tl = createTimeline()
+          tl.add(copyBlock.querySelectorAll('[data-contact-badge]'), {
+            opacity: [0, 1],
+            scale: [0.8, 1],
+            rotate: [-12, 0],
+            duration: 440,
+            ease: 'outBack(1.55)',
+          })
+          tl.add(
+            copyBlock.querySelectorAll('[data-contact-title]'),
+            {
+              opacity: [0, 1],
+              translateY: [28, 0],
+              scale: [0.94, 1],
+              duration: 500,
+              delay: stagger(90),
+              ease: 'outBack(1.3)',
+            },
+            80,
+          )
+          tl.add(
+            copyBlock.querySelectorAll('[data-contact-copy]'),
+            {
+              opacity: [0, 1],
+              translateY: [20, 0],
+              duration: 440,
+              delay: stagger(75),
+              ease: 'outQuad',
+            },
+            200,
+          )
+          drawScribbles(copyBlock, { delay: 320, duration: 760 })
+        })
+        if (obs) observers.push(obs)
       }
-    },
-    onEnter: () => {
-      const tl = createTimeline()
 
-      tl.add('[data-contact-badge]', {
-        opacity: [0, 1],
-        scale: [0.8, 1],
-        rotate: [-12, 0],
-        duration: 440,
-        ease: 'outBack(1.55)',
-      })
+      const artBlock = el.querySelector<HTMLElement>('[data-contact-right]')
+      if (artBlock) {
+        const nodes = artBlock.querySelectorAll<SVGElement | HTMLElement>(
+          '[data-contact-monkey], [data-contact-mail], [data-contact-plane], [data-contact-window]',
+        )
+        for (const node of nodes) node.style.opacity = '0'
 
-      tl.add(
-        '[data-contact-title]',
-        {
-          opacity: [0, 1],
-          translateY: [28, 0],
-          scale: [0.94, 1],
-          duration: 500,
-          delay: stagger(90),
-          ease: 'outBack(1.3)',
-        },
-        80,
-      )
+        const obs = observeOnScreen(artBlock, () => {
+          const tl = createTimeline()
+          tl.add(artBlock.querySelectorAll('[data-contact-monkey]'), {
+            opacity: [0, 1],
+            translateY: [40, 0],
+            scale: [0.92, 1],
+            duration: 580,
+            ease: 'outBack(1.35)',
+          })
+          tl.add(
+            artBlock.querySelectorAll('[data-contact-mail]'),
+            {
+              opacity: [0, 1],
+              scale: [0.65, 1],
+              translateY: [18, 0],
+              rotate: [-12, 0],
+              duration: 460,
+              ease: 'outBack(1.65)',
+            },
+            180,
+          )
+          tl.add(
+            artBlock.querySelectorAll('[data-contact-plane]'),
+            {
+              opacity: [0, 1],
+              translateX: [-42, 0],
+              translateY: [28, 0],
+              rotate: [-12, 0],
+              duration: 540,
+              ease: 'outBack(1.35)',
+            },
+            240,
+          )
+          tl.add(
+            artBlock.querySelectorAll('[data-contact-window]'),
+            {
+              opacity: [0, 1],
+              translateX: [28, 0],
+              translateY: [14, 0],
+              rotate: [10, 0],
+              duration: 480,
+              ease: 'outBack(1.5)',
+            },
+            300,
+          )
+        })
+        if (obs) observers.push(obs)
+      }
+    })
 
-      tl.add(
-        '[data-contact-copy]',
-        {
-          opacity: [0, 1],
-          translateY: [20, 0],
-          duration: 440,
-          delay: stagger(75),
-          ease: 'outQuad',
-        },
-        220,
-      )
-
-      tl.add(
-        '[data-contact-monkey]',
-        {
-          opacity: [0, 1],
-          translateY: [40, 0],
-          scale: [0.92, 1],
-          duration: 600,
-          ease: 'outBack(1.35)',
-        },
-        140,
-      )
-
-      tl.add(
-        '[data-contact-mail]',
-        {
-          opacity: [0, 1],
-          scale: [0.65, 1],
-          translateY: [18, 0],
-          rotate: [-12, 0],
-          duration: 460,
-          ease: 'outBack(1.65)',
-        },
-        300,
-      )
-
-      tl.add(
-        '[data-contact-plane]',
-        {
-          opacity: [0, 1],
-          translateX: [-42, 0],
-          translateY: [28, 0],
-          rotate: [-12, 0],
-          duration: 540,
-          ease: 'outBack(1.35)',
-        },
-        360,
-      )
-
-      tl.add(
-        '[data-contact-window]',
-        {
-          opacity: [0, 1],
-          translateX: [28, 0],
-          translateY: [14, 0],
-          rotate: [10, 0],
-          duration: 480,
-          ease: 'outBack(1.5)',
-        },
-        420,
-      )
-    },
-  })
+    return () => {
+      for (const obs of observers) obs.disconnect()
+      scope.revert()
+    }
+  }, [])
 
   return (
     <section
@@ -250,7 +282,7 @@ export function Contact() {
       </svg>
 
       <div className="relative mx-auto grid max-w-[1280px] items-center gap-8 px-4 py-10 sm:px-6 md:py-16 lg:grid-cols-[73fr_88fr]">
-        <div className="min-w-0">
+        <div data-contact-left className="min-w-0">
           <h2 id="contact-heading" className="sr-only">Kontak: Yuk, ngobrol!</h2>
           <TitleArt ids={grain} />
           <TitleArt ids={grain} mobile />
@@ -288,6 +320,7 @@ export function Contact() {
         </div>
 
         {/* Monyet santai di bean bag */}
+        <div data-contact-right>
         <svg viewBox="850 140 925 660" role="img" aria-label="Maskot monyet santai di bean bag sambil main HP"
           className="mx-auto block h-auto w-full max-w-[560px] lg:max-w-none">
           <ellipse cx="1275" cy="724" rx="400" ry="46" className="fill-lime" opacity="0.4" />
@@ -301,15 +334,17 @@ export function Contact() {
           {/* Balon email */}
             <g transform="translate(1010 274) rotate(-16)">
               <g data-contact-mail style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
-                <path d="M-42-48 H42 Q58-48 58-32 V26 Q58 42 42 42 H36 L46 66 L10 42 H-42 Q-58 42-58 26 V-32 Q-58-48-42-48Z"
-                  transform="translate(5 7)" className="fill-forest" />
-                <path d="M-42-48 H42 Q58-48 58-32 V26 Q58 42 42 42 H36 L46 66 L10 42 H-42 Q-58 42-58 26 V-32 Q-58-48-42-48Z"
-                  className="fill-paper stroke-ink" strokeWidth="5" />
-                <Grain ids={grain} fade>
-                  <path d="M-42-48 H42 Q58-48 58-32 V26 Q58 42 42 42 H36 L46 66 L10 42 H-42 Q-58 42-58 26 V-32 Q-58-48-42-48Z" className="fill-forest" />
-                </Grain>
-                <rect x="-28" y="-22" width="56" height="39" rx="5" className="fill-sun stroke-ink" strokeWidth="5" />
-                <path d="M-26-18 L0 2 L26-18" fill="none" className="stroke-ink" strokeWidth="5" />
+                <g data-bob="7" style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+                  <path d="M-42-48 H42 Q58-48 58-32 V26 Q58 42 42 42 H36 L46 66 L10 42 H-42 Q-58 42-58 26 V-32 Q-58-48-42-48Z"
+                    transform="translate(5 7)" className="fill-forest" />
+                  <path d="M-42-48 H42 Q58-48 58-32 V26 Q58 42 42 42 H36 L46 66 L10 42 H-42 Q-58 42-58 26 V-32 Q-58-48-42-48Z"
+                    className="fill-paper stroke-ink" strokeWidth="5" />
+                  <Grain ids={grain} fade>
+                    <path d="M-42-48 H42 Q58-48 58-32 V26 Q58 42 42 42 H36 L46 66 L10 42 H-42 Q-58 42-58 26 V-32 Q-58-48-42-48Z" className="fill-forest" />
+                  </Grain>
+                  <rect x="-28" y="-22" width="56" height="39" rx="5" className="fill-sun stroke-ink" strokeWidth="5" />
+                  <path d="M-26-18 L0 2 L26-18" fill="none" className="stroke-ink" strokeWidth="5" />
+                </g>
               </g>
             </g>
 
@@ -317,11 +352,13 @@ export function Contact() {
           <path d="M1497 217 C1570 205 1610 235 1602 265 C1598 285 1588 290 1586 292" fill="none"
             className="stroke-ink" strokeWidth="3" strokeDasharray="11 10" strokeLinecap="round" />
           <g data-contact-plane style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
-            <path d="M1390 193 L1493 182 L1453 255 L1433 220Z M1433 220 L1493 182" className="fill-lime stroke-ink"
-              strokeWidth="6" strokeLinejoin="round" />
-            <Grain ids={grain} opacity={0.4}>
-              <path d="M1390 193 L1493 182 L1453 255 L1433 220Z" className="fill-forest" />
-            </Grain>
+            <g data-bob="8" style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+              <path d="M1390 193 L1493 182 L1453 255 L1433 220Z M1433 220 L1493 182" className="fill-lime stroke-ink"
+                strokeWidth="6" strokeLinejoin="round" />
+              <Grain ids={grain} opacity={0.4}>
+                <path d="M1390 193 L1493 182 L1453 255 L1433 220Z" className="fill-forest" />
+              </Grain>
+            </g>
           </g>
 
           <g className="stroke-sun" strokeWidth="15" strokeLinecap="round">
@@ -331,27 +368,32 @@ export function Contact() {
           {/* Jendela ajakan */}
           <g transform="translate(1596 397) rotate(7)">
             <g data-contact-window style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
-              <rect x="-105" y="-67" width="222" height="146" rx="14" className="fill-forest" />
-              <rect x="-111" y="-73" width="222" height="146" rx="14" className="fill-paper stroke-ink" strokeWidth="5" />
-              <Grain ids={grain} fade>
-                <rect x="-111" y="-73" width="222" height="146" rx="14" className="fill-forest" />
-              </Grain>
-              <path d="M-108-38 V-61 Q-108-70-99-70 H99 Q108-70 108-61 V-38Z" className="fill-forest" />
-              <circle cx="-89" cy="-54" r="6" className="fill-coral" />
-              <circle cx="-69" cy="-54" r="6" className="fill-sun" />
-              <circle cx="-49" cy="-54" r="6" className="fill-primary" />
-              <g fontSize="31" fontWeight="800" className="fill-ink font-sans">
-                <text x="-84" y="1">Let’s</text>
-                <text x="-84" y="37">connect!</text>
+              <g data-bob="7" style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+                <rect x="-105" y="-67" width="222" height="146" rx="14" className="fill-forest" />
+                <rect x="-111" y="-73" width="222" height="146" rx="14" className="fill-paper stroke-ink" strokeWidth="5" />
+                <Grain ids={grain} fade>
+                  <rect x="-111" y="-73" width="222" height="146" rx="14" className="fill-forest" />
+                </Grain>
+                <path d="M-108-38 V-61 Q-108-70-99-70 H99 Q108-70 108-61 V-38Z" className="fill-forest" />
+                <circle cx="-89" cy="-54" r="6" className="fill-coral" />
+                <circle cx="-69" cy="-54" r="6" className="fill-sun" />
+                <circle cx="-49" cy="-54" r="6" className="fill-primary" />
+                <g fontSize="31" fontWeight="800" className="fill-ink font-sans">
+                  <text x="-84" y="1">Let’s</text>
+                  <text x="-84" y="37">connect!</text>
+                </g>
               </g>
             </g>
           </g>
-          <path d="M1649 461 L1699 488 L1677 494 L1690 514 L1675 522 L1663 501 L1650 515Z"
-            className="fill-lime stroke-ink" strokeWidth="5" strokeLinejoin="round" />
+          <g data-bob="5" style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+            <path d="M1649 461 L1699 488 L1677 494 L1690 514 L1675 522 L1663 501 L1650 515Z"
+              className="fill-lime stroke-ink" strokeWidth="5" strokeLinejoin="round" />
+          </g>
 
           <Plus x={937} y={447} s={1.1} />
           <Plus x={1634} y={625} s={1.1} />
         </svg>
+        </div>
       </div>
     </section>
   )
