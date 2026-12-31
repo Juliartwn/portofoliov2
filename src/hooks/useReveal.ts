@@ -1,8 +1,9 @@
 import { useEffect, useRef } from 'react'
 import { animate, createScope, stagger } from 'animejs'
+import { observeOnScreen } from '../utils/motion'
 
 /**
- * Reveals children marked `[data-reveal]` once when the section enters the viewport.
+ * Reveals children marked `[data-reveal]` once when the section enters the middle of the screen.
  * Respects `prefers-reduced-motion` and keeps content visible if JS doesn't run.
  */
 export function useReveal<T extends HTMLElement>() {
@@ -12,7 +13,7 @@ export function useReveal<T extends HTMLElement>() {
     const el = root.current
     if (!el) return
 
-    let observer: IntersectionObserver | null = null
+    let stopObserve: (() => void) | null = null
     let revealed = false
 
     const scope = createScope({
@@ -24,49 +25,32 @@ export function useReveal<T extends HTMLElement>() {
       const targets = el.querySelectorAll<HTMLElement>('[data-reveal]')
       if (targets.length === 0) return
 
-      const rect = el.getBoundingClientRect()
-      const alreadyVisible = rect.top < window.innerHeight * 0.94
-
       const play = () => {
         if (revealed) return
         revealed = true
-        observer?.disconnect()
         animate(targets, {
           opacity: [0, 1],
-          translateY: [24, 0],
-          duration: 540,
-          delay: stagger(90),
+          translateY: [28, 0],
+          duration: 860,
+          delay: stagger(140),
           ease: 'outQuad',
         })
       }
 
-      if (alreadyVisible) {
+      if (el.getBoundingClientRect().top <= window.innerHeight * 0.62) {
         play()
         return
       }
 
-      // Stage hidden only after JS confirms we'll observe this section
       for (const node of targets) {
         node.style.opacity = '0'
       }
 
-      observer = new IntersectionObserver(
-        (entries) => {
-          for (const entry of entries) {
-            if (entry.isIntersecting || entry.boundingClientRect.top < window.innerHeight * 0.94) {
-              play()
-              break
-            }
-          }
-        },
-        { threshold: 0.06, rootMargin: '0px 0px -6% 0px' },
-      )
-
-      observer.observe(el)
+      stopObserve = observeOnScreen(el, play)
     })
 
     return () => {
-      observer?.disconnect()
+      stopObserve?.()
       scope.revert()
     }
   }, [])

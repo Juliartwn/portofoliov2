@@ -29,9 +29,9 @@ function renderLogoIcon(item: LogoWallItem) {
 
 function LogoChip({ item }: { item: LogoWallItem }) {
   return (
-    <div className="inline-flex shrink-0 items-center gap-2.5 px-6 py-3 text-ink/75 transition-colors duration-150 hover:text-ink">
+    <div className="inline-flex shrink-0 items-center gap-2 px-4 py-2 text-ink/75 transition-colors duration-150 hover:text-ink sm:gap-2.5 sm:px-6 sm:py-3">
       {renderLogoIcon(item)}
-      <span className="font-display text-2xl tracking-wide uppercase md:text-3xl">
+      <span className="font-display text-xl tracking-wide uppercase sm:text-2xl md:text-3xl">
         {item.name}
       </span>
     </div>
@@ -51,30 +51,30 @@ export function LogoWall() {
       const tl = createTimeline()
       tl.add('[data-reveal]', {
         opacity: [0, 1],
-        translateY: [22, 0],
-        duration: 480,
-        delay: stagger(80),
+        translateY: [26, 0],
+        duration: 820,
+        delay: stagger(140),
         ease: 'outQuad',
       })
       tl.add(
         '[data-row-enter-l]',
         {
           opacity: [0, 1],
-          translateX: [-36, 0],
-          duration: 540,
+          translateX: [-42, 0],
+          duration: 920,
           ease: 'outQuad',
         },
-        160,
+        280,
       )
       tl.add(
         '[data-row-enter-r]',
         {
           opacity: [0, 1],
-          translateX: [36, 0],
-          duration: 540,
+          translateX: [42, 0],
+          duration: 920,
           ease: 'outQuad',
         },
-        240,
+        420,
       )
     },
   })
@@ -84,25 +84,25 @@ export function LogoWall() {
       id="tools"
       ref={sectionRef}
       aria-labelledby="logowall-heading"
-      className="marquee-wrap overflow-x-clip bg-canvas py-14 md:py-20"
+      className="marquee-wrap overflow-x-clip bg-canvas py-10 sm:py-14 md:py-20"
     >
-      <div className="mx-auto max-w-[1200px] px-6 text-center">
-        <p data-reveal className="text-xs font-bold tracking-widest text-muted uppercase">
+      <div className="mx-auto max-w-[1200px] px-5 text-center sm:px-6">
+        <p data-reveal className="text-[11px] font-bold tracking-widest text-muted uppercase sm:text-xs">
           {SITE.logoWall.eyebrow}
         </p>
         <h2
           id="logowall-heading"
           data-reveal
-          className="mt-2 font-display text-[clamp(2.4rem,6vw,4.5rem)] leading-[0.95] tracking-[-0.01em] text-ink uppercase"
+          className="mt-2 font-display text-[clamp(2rem,8.5vw,4.5rem)] leading-[0.95] tracking-[-0.01em] text-ink uppercase"
         >
           {SITE.logoWall.heading}
         </h2>
-        <p data-reveal className="mx-auto mt-3 max-w-[52ch] text-sm text-muted">
+        <p data-reveal className="mx-auto mt-2.5 max-w-[52ch] text-xs text-muted sm:mt-3 sm:text-sm">
           {SITE.logoWall.note}
         </p>
       </div>
 
-      <div className="mt-10 flex flex-col gap-3">
+      <div className="mt-7 flex flex-col gap-2 sm:mt-10 sm:gap-3">
         {/* Row 1 scrolling left */}
         <div data-row-enter-l>
           <div className="flex w-max animate-marquee-left items-center">

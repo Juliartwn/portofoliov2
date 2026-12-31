@@ -45,10 +45,10 @@ export function Nav({ ready = true }: NavProps) {
 
   return (
     <header ref={headerRef} className="sticky top-0 z-[100] border-b-2 border-ink bg-canvas/95 backdrop-blur-sm">
-      <div data-nav-inner className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-4 px-6">
+      <div data-nav-inner className="mx-auto flex h-14 max-w-[1200px] items-center justify-between gap-3 px-4 sm:h-16 sm:gap-4 sm:px-6">
         <a
           href="#beranda"
-          className="inline-flex items-center gap-2 font-display text-xl tracking-wide text-ink uppercase transition-opacity duration-150 hover:opacity-80"
+          className="inline-flex items-center gap-2 font-display text-lg tracking-wide text-ink uppercase transition-opacity duration-150 hover:opacity-80 sm:text-xl"
         >
           <span
             aria-hidden="true"
@@ -117,7 +117,7 @@ export function Nav({ ready = true }: NavProps) {
         <nav
           id="mobile-nav"
           aria-label="Navigasi mobile"
-          className="border-t-2 border-ink bg-canvas px-6 py-4 lg:hidden"
+          className="border-t-2 border-ink bg-canvas px-4 py-4 sm:px-6 lg:hidden"
         >
           <ul className="flex flex-col gap-1">
             {SITE.nav.map((item) => (

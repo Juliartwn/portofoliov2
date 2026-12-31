@@ -78,12 +78,12 @@ export function Closer() {
     <section
       ref={sectionRef}
       aria-label="Ajakan kolaborasi"
-      className="relative overflow-x-clip bg-canvas pt-20 pb-20 md:pt-28 md:pb-24"
+      className="relative overflow-x-clip bg-canvas pt-14 pb-12 sm:pt-20 sm:pb-16 md:pt-28 md:pb-20"
     >
-      <div className="relative mx-auto max-w-[1400px] px-4 text-center">
+      <div className="relative mx-auto max-w-[1400px] px-5 text-center sm:px-6">
         <p
           data-closer-text
-          className="font-display text-[clamp(4.8rem,23vw,16.5rem)] leading-[0.86] tracking-[-0.02em] text-ink uppercase sm:text-[clamp(4.8rem,18.5vw,16.5rem)]"
+          className="font-display text-[clamp(4.2rem,22vw,16.5rem)] leading-[0.86] tracking-[-0.02em] text-ink uppercase sm:text-[clamp(4.8rem,18.5vw,16.5rem)]"
         >
           <span className="relative inline-block">
             <span className="sm:hidden">REKRUT</span>
@@ -127,12 +127,12 @@ export function Closer() {
             </div>
 
             {/* Banner utama */}
-            <div className="relative z-10 rounded-2xl border-[3px] border-ink bg-lime px-5 pt-8 pb-10 shadow-panel md:px-8 md:pt-9 md:pb-11">
-              <p className="text-sm font-extrabold text-ink md:text-base">
+            <div className="relative z-10 rounded-2xl border-[3px] border-ink bg-lime px-4 pt-7 pb-9 shadow-panel sm:px-5 sm:pt-8 sm:pb-10 md:px-8 md:pt-9 md:pb-11">
+              <p className="text-xs font-extrabold text-ink sm:text-sm md:text-base">
                 {SITE.closer.bannerText}
               </p>
 
-              <div className="absolute inset-x-0 bottom-0 flex translate-y-1/2 items-center justify-center gap-3 md:gap-4 [&>a]:rounded-full [&>a]:border-[3px] [&>a]:whitespace-nowrap [&>a]:uppercase">
+              <div className="absolute inset-x-0 bottom-0 flex translate-y-1/2 items-center justify-center gap-2.5 sm:gap-3 md:gap-4 [&>a]:rounded-full [&>a]:border-[3px] [&>a]:whitespace-nowrap [&>a]:uppercase">
                 <Button href="#kontak" variant="alt" size="sm">
                   {SITE.closer.primaryCta}
                 </Button>

@@ -1,4 +1,12 @@
-import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type PointerEvent,
+} from 'react'
 import { animate, createScope, createTimeline, stagger } from 'animejs'
 import { Briefcase, ChevronLeft, ChevronRight, ExternalLink, ShieldCheck, FileText } from 'lucide-react'
 import { CERTIFICATES, INTERNSHIP, type CertificateItem } from '../../data/experience'
@@ -58,7 +66,7 @@ function GrainText({ children }: { children: string }) {
 
 function Plus({ className }: { className: string }) {
   return (
-    <svg aria-hidden="true" viewBox="-18 -18 36 36" className={`pointer-events-none absolute h-6 w-6 fill-primary ${className}`}>
+    <svg aria-hidden="true" viewBox="-18 -18 36 36" className={`pointer-events-none absolute h-5 w-5 fill-primary sm:h-6 sm:w-6 ${className}`}>
       <path data-twinkle style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
         d="M-5-17H5V-5H17V5H5V17H-5V5H-17V-5H-5Z" />
     </svg>
@@ -68,22 +76,21 @@ function Plus({ className }: { className: string }) {
 function Sparks({ className }: { className: string }) {
   return (
     <svg aria-hidden="true" viewBox="0 0 60 60" fill="none" strokeWidth="7" strokeLinecap="round"
-      className={`pointer-events-none absolute h-14 w-14 ${className}`}>
+      className={`pointer-events-none absolute h-10 w-10 sm:h-14 sm:w-14 ${className}`}>
       <path d="M8 34 L14 8 M22 40 L42 18 M28 52 L54 44" />
     </svg>
   )
 }
 
-function CertificateCardVisual({ cert, compact = false }: { cert: CertificateItem; compact?: boolean }) {
+function CertificateCardVisual({ cert }: { cert: CertificateItem }) {
   if (cert.image) {
     return (
-      <span className="relative block rounded-[12px]">
+      <span className="relative block overflow-hidden rounded-[10px] sm:rounded-[12px]">
         <img
           src={cert.image}
           alt={`Sertifikat ${cert.title}`}
-          className={`w-full rounded-[12px] border-2 border-ink bg-ink object-cover ${
-            compact ? 'aspect-[16/10]' : 'aspect-[16/9.5]'
-          }`}
+          draggable={false}
+          className="aspect-[16/10] w-full rounded-[10px] border-2 border-ink bg-ink object-cover select-none sm:rounded-[12px]"
         />
         <Grain color={DARK} opacity={0.12} />
       </span>
@@ -91,49 +98,35 @@ function CertificateCardVisual({ cert, compact = false }: { cert: CertificateIte
   }
 
   return (
-    <div
-      className={`relative flex w-full flex-col justify-between overflow-hidden rounded-[12px] border-2 border-ink bg-canvas text-ink ${
-        compact ? 'aspect-[16/10] p-4' : 'aspect-[16/9.5] p-6 sm:p-8'
-      }`}
-    >
+    <div className="relative flex aspect-[16/10] w-full flex-col justify-between overflow-hidden rounded-[10px] border-2 border-ink bg-canvas p-5 text-ink sm:rounded-[12px] sm:p-8">
       <Grain opacity={0.35} />
-      {/* Subtle decorative corner stripe */}
       <div
         aria-hidden="true"
-        className="absolute top-0 right-0 h-20 w-20 translate-x-6 -translate-y-6 rotate-45 border-2 border-ink bg-lime"
+        className="absolute top-0 right-0 h-16 w-16 translate-x-6 -translate-y-6 rotate-45 border-2 border-ink bg-lime sm:h-20 sm:w-20"
       />
-
       <div className="relative flex items-start justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <div
-            className={`flex shrink-0 items-center justify-center rounded-full border-2 border-ink bg-sun ${
-              compact ? 'h-9 w-9' : 'h-12 w-12'
-            }`}
-          >
-            <ShieldCheck className={compact ? 'h-5 w-5 text-ink' : 'h-6 w-6 text-ink'} strokeWidth={2} />
+          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-ink bg-sun sm:h-12 sm:w-12">
+            <ShieldCheck className="h-5 w-5 text-ink sm:h-6 sm:w-6" strokeWidth={2} />
           </div>
           <div className="text-left">
             <span className="block font-mono text-[11px] font-bold text-muted uppercase">
               {cert.code} · {cert.year}
             </span>
-            {!compact ? (
-              <span className="block text-xs font-bold text-forest uppercase">Sertifikat Penghargaan</span>
-            ) : null}
+            <span className="block text-[11px] font-bold text-forest uppercase sm:text-xs">
+              Sertifikat Penghargaan
+            </span>
           </div>
         </div>
       </div>
 
       <div className="relative my-auto text-left">
-        <p
-          className={`font-display leading-[1.02] tracking-[-0.01em] text-ink uppercase ${
-            compact ? 'line-clamp-2 text-lg' : 'text-[clamp(1.6rem,3.6vw,2.6rem)]'
-          }`}
-        >
+        <p className="font-display text-[clamp(1.35rem,3.6vw,2.6rem)] leading-[1.02] tracking-[-0.01em] text-ink uppercase">
           {cert.title}
         </p>
-        {!compact ? (
-          <p className="mt-2 font-mono text-xs font-bold text-forest sm:text-sm">Diterbitkan oleh: {cert.issuer}</p>
-        ) : null}
+        <p className="mt-1.5 font-mono text-[11px] font-bold text-forest sm:mt-2 sm:text-sm">
+          Diterbitkan oleh: {cert.issuer}
+        </p>
       </div>
 
       <div className="relative flex items-center justify-between border-t-2 border-ink/15 pt-2.5">
@@ -148,7 +141,6 @@ function CertificateCardVisual({ cert, compact = false }: { cert: CertificateIte
 
 type Job = {
   role: string; company: string; summary: string; period: string; tags: readonly string[]
-  /** Path logo resmi perusahaan. Kalau kosong, tampil inisial. */
   logo?: string
   url?: string
   light?: boolean
@@ -185,7 +177,7 @@ function StarTile({ x, y, rotate }: { x: number; y: number; rotate: number }) {
 
 function ExperienceArt() {
   return (
-    <svg aria-hidden="true" viewBox="20 80 595 495" className="mx-auto block h-auto w-full max-w-[560px]">
+    <svg aria-hidden="true" viewBox="20 80 595 495" className="mx-auto block h-auto w-full max-w-[440px] lg:max-w-[560px]">
       <ellipse cx="343" cy="523" rx="250" ry="34" className="fill-primary" opacity="0.3" />
       <g data-exp-duo style={{ transformBox: 'fill-box', transformOrigin: 'center bottom' }}>
         <image href={duo} x="165" y="109" width="400" height="438" pointerEvents="none" />
@@ -236,7 +228,7 @@ function ExperienceTitle() {
     { y: 343, size: 108, length: 522, text: 'KARIR SAYA' },
   ]
   return (
-    <svg aria-hidden="true" viewBox="575 110 610 295" className="mx-auto block h-auto w-full max-w-[600px]">
+    <svg aria-hidden="true" viewBox="575 110 610 295" className="mx-auto block h-auto w-full max-w-[440px] lg:max-w-[600px]">
       {lines.map((t) => (
         <g key={t.text} transform={`translate(612 ${t.y}) rotate(-3.4)`} className="font-display">
           <g data-exp-title style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
@@ -277,48 +269,48 @@ function ExperienceTitle() {
 function JobCard({ job, tilt }: { job: Job; tilt: string }) {
   const initials = job.company.replace(/^PT\s+/, '').split(' ').slice(0, 2).map((w) => w[0]).join('')
   return (
-    <article className={`relative rounded-2xl border-[3px] border-ink bg-paper shadow-[8px_10px_0_#1f6b3a] ${tilt}`}>
-      <div className={`relative grid grid-cols-[auto_1fr_auto] items-center gap-3 rounded-t-[13px] border-b-[3px] border-ink px-4 py-3 ${
+    <article className={`relative rounded-2xl border-[3px] border-ink bg-paper shadow-[6px_7px_0_#1f6b3a] sm:shadow-[8px_10px_0_#1f6b3a] ${tilt}`}>
+      <div className={`relative grid grid-cols-[auto_1fr_auto] items-center gap-2 rounded-t-[13px] border-b-[3px] border-ink px-3 py-2.5 sm:gap-3 sm:px-4 sm:py-3 ${
         job.light ? 'bg-lime/60' : 'bg-forest'
       }`}>
         <Grain color={job.light ? GREEN : DARK} opacity={0.45} />
-        <div className="relative flex gap-2" aria-hidden="true">
-          <span className="h-4 w-4 rounded-full border-2 border-ink bg-coral" />
-          <span className="h-4 w-4 rounded-full border-2 border-ink bg-sun" />
-          <span className="h-4 w-4 rounded-full border-2 border-ink bg-primary" />
+        <div className="relative flex gap-1.5 sm:gap-2" aria-hidden="true">
+          <span className="h-3 w-3 rounded-full border-2 border-ink bg-coral sm:h-4 sm:w-4" />
+          <span className="h-3 w-3 rounded-full border-2 border-ink bg-sun sm:h-4 sm:w-4" />
+          <span className="h-3 w-3 rounded-full border-2 border-ink bg-primary sm:h-4 sm:w-4" />
         </div>
-        <span className="relative flex items-center justify-center gap-2 text-sm font-extrabold text-lime uppercase">
-          {!job.light && (<><Briefcase className="h-5 w-5" strokeWidth={2.4} /> Pengalaman</>)}
+        <span className="relative flex items-center justify-center gap-1.5 text-xs font-extrabold text-lime uppercase sm:gap-2 sm:text-sm">
+          {!job.light && (<><Briefcase className="h-4 w-4 sm:h-5 sm:w-5" strokeWidth={2.4} /> Pengalaman</>)}
         </span>
-        <span className="relative rounded-full border-2 border-ink bg-lime px-4 py-1 text-xs font-extrabold text-ink md:text-sm">
+        <span className="relative rounded-full border-2 border-ink bg-lime px-2.5 py-0.5 text-[11px] font-extrabold text-ink whitespace-nowrap sm:px-4 sm:py-1 sm:text-xs md:text-sm">
           {job.period}
         </span>
       </div>
 
-      <div className="relative grid gap-4 p-5 sm:grid-cols-[150px_1fr] sm:gap-6 md:p-7">
-        <div className="flex h-24 w-24 items-center justify-center rounded-2xl border border-ink/10 bg-paper shadow-sm sm:h-36 sm:w-36">
+      <div className="relative grid gap-4 p-4 sm:grid-cols-[140px_1fr] sm:gap-6 sm:p-5 md:grid-cols-[150px_1fr] md:p-7">
+        <div className="flex h-20 w-20 items-center justify-center rounded-2xl border border-ink/10 bg-paper shadow-sm sm:h-32 sm:w-32 md:h-36 md:w-36">
           {job.logo ? (
             <img src={job.logo} alt={`Logo ${job.company}`} className="max-h-[80%] max-w-[80%] object-contain" />
           ) : (
-            <span className="font-display text-4xl text-forest">{initials}</span>
+            <span className="font-display text-3xl text-forest sm:text-4xl">{initials}</span>
           )}
         </div>
         <div className="min-w-0 sm:border-l-2 sm:border-ink/30 sm:pl-6">
           <div className="flex items-start justify-between gap-3">
-            <h3 className="text-xl font-extrabold text-ink md:text-2xl">{job.role}</h3>
+            <h3 className="text-lg font-extrabold text-ink sm:text-xl md:text-2xl">{job.role}</h3>
             {job.url && (
               <a href={job.url} target="_blank" rel="noreferrer" aria-label={`Buka situs ${job.company}`}
                 className="rounded-lg border-2 border-ink p-1.5 text-ink">
-                <ExternalLink className="h-5 w-5" />
+                <ExternalLink className="h-4 w-4 sm:h-5 sm:w-5" />
               </a>
             )}
           </div>
-          <p className="mt-1 text-sm text-ink md:text-base">{job.company}</p>
-          <p className="mt-3 text-sm leading-relaxed text-muted md:text-base">{job.summary}</p>
+          <p className="mt-1 text-xs font-medium text-ink sm:text-sm md:text-base">{job.company}</p>
+          <p className="mt-2.5 text-sm leading-relaxed text-muted sm:mt-3 md:text-base">{job.summary}</p>
         </div>
-        <div className="flex flex-wrap gap-3 sm:col-span-2">
+        <div className="flex flex-wrap gap-2 sm:col-span-2 sm:gap-3">
           {job.tags.map((tag) => (
-            <span key={tag} className="rounded-full border-2 border-ink bg-paper px-4 py-1.5 text-xs font-bold text-ink md:text-sm">
+            <span key={tag} className="rounded-full border-2 border-ink bg-paper px-3 py-1 text-[11px] font-bold text-ink sm:px-4 sm:py-1.5 sm:text-xs md:text-sm">
               {tag}
             </span>
           ))}
@@ -328,119 +320,350 @@ function JobCard({ job, tilt }: { job: Job; tilt: string }) {
   )
 }
 
-export function Experience() {
-  const sectionRef = useRef<HTMLElement>(null)
-  const certFrameRef = useRef<HTMLDivElement>(null)
-  const certCaptionRef = useRef<HTMLDivElement>(null)
-  const slideDirRef = useRef<1 | -1>(1)
-  const hasMountedCert = useRef(false)
-  const dragStateRef = useRef<{ active: boolean; startX: number; dx: number }>({
-    active: false,
-    startX: 0,
-    dx: 0,
-  })
-  const [certIndex, setCertIndex] = useState(0)
+/**
+ * Sentry.io/welcome-style horizontal continuous carousel with:
+ * - Dynamic 3-word header (prev faded / active bold / next faded)
+ * - Adjacent peeking slides on left & right with infinite wrap
+ * - Smooth sliding track + live cursor drag/swipe tracking
+ * - Flanking circular arrow buttons + 2-column caption grid + pill dots
+ */
+function SentryCertCarousel() {
+  const count = CERTIFICATES.length
+  // Extended track with 1 clone on each end for seamless infinite sliding
+  const extended = useMemo(
+    () => [CERTIFICATES[count - 1], ...CERTIFICATES, CERTIFICATES[0]],
+    [count],
+  )
+  // trackPos ranges 0..count+1 where 1..count are the real slides
+  const [trackPos, setTrackPos] = useState(1)
+  const [enableTransition, setEnableTransition] = useState(true)
+  const [dragOffsetPx, setDragOffsetPx] = useState(0)
+  const [isDragging, setIsDragging] = useState(false)
+  const [slideMetrics, setSlideMetrics] = useState({ width: 640, gap: 28 })
 
-  const total = CERTIFICATES.length
-  const activeCert = CERTIFICATES[certIndex]
-  const prevIdx = (certIndex - 1 + total) % total
-  const nextIdx = (certIndex + 1) % total
+  const viewportRef = useRef<HTMLDivElement>(null)
+  const firstSlideRef = useRef<HTMLLIElement>(null)
+  const trackRef = useRef<HTMLUListElement>(null)
+  const captionRef = useRef<HTMLDivElement>(null)
+  const dragRef = useRef({ active: false, startX: 0, dx: 0, moved: false })
 
-  function goToCert(nextIndex: number, dir: 1 | -1) {
-    slideDirRef.current = dir
-    setCertIndex(nextIndex)
+  // Real active certificate index 0..count-1
+  const activeIdx = ((trackPos - 1) % count + count) % count
+  const activeCert = CERTIFICATES[activeIdx]
+
+  const measure = useCallback(() => {
+    const slideEl = firstSlideRef.current
+    const trackEl = trackRef.current
+    if (!slideEl || !trackEl) return
+    const width = slideEl.getBoundingClientRect().width
+    const gap = parseFloat(getComputedStyle(trackEl).columnGap || getComputedStyle(trackEl).gap || '24') || 24
+    setSlideMetrics({ width, gap })
+  }, [])
+
+  useEffect(() => {
+    measure()
+    window.addEventListener('resize', measure)
+    return () => window.removeEventListener('resize', measure)
+  }, [measure])
+
+  // Seamless snap-back after sliding onto cloned edge
+  function handleTransitionEnd() {
+    if (trackPos === 0) {
+      setEnableTransition(false)
+      setTrackPos(count)
+    } else if (trackPos === count + 1) {
+      setEnableTransition(false)
+      setTrackPos(1)
+    }
   }
 
-  function handlePointerDown(e: PointerEvent<HTMLDivElement>) {
+  useEffect(() => {
+    if (!enableTransition) {
+      const id = requestAnimationFrame(() => setEnableTransition(true))
+      return () => cancelAnimationFrame(id)
+    }
+  }, [enableTransition])
+
+  // Subtle caption fade when active slide changes
+  useEffect(() => {
+    const cap = captionRef.current
+    if (!cap) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    animate(cap, {
+      opacity: [0.3, 1],
+      translateY: [8, 0],
+      duration: 420,
+      ease: 'outQuad',
+    })
+  }, [activeIdx])
+
+  function stepNext() {
+    setEnableTransition(true)
+    setTrackPos((pos) => (pos >= count + 1 ? count + 1 : pos + 1))
+  }
+
+  function stepPrev() {
+    setEnableTransition(true)
+    setTrackPos((pos) => (pos <= 0 ? 0 : pos - 1))
+  }
+
+  function jumpTo(realIdx: number) {
+    setEnableTransition(true)
+    setTrackPos(realIdx + 1)
+  }
+
+  function onPointerDown(e: PointerEvent<HTMLUListElement>) {
     if (e.button !== 0 && e.pointerType === 'mouse') return
-    dragStateRef.current = { active: true, startX: e.clientX, dx: 0 }
+    dragRef.current = { active: true, startX: e.clientX, dx: 0, moved: false }
+    setIsDragging(true)
+    setEnableTransition(false)
     e.currentTarget.setPointerCapture(e.pointerId)
   }
 
-  function handlePointerMove(e: PointerEvent<HTMLDivElement>) {
-    const state = dragStateRef.current
-    if (!state.active) return
-    const dx = e.clientX - state.startX
-    state.dx = dx
-    const card = certFrameRef.current
-    if (card) {
-      card.style.transform = `translate3d(${dx * 0.45}px, 0, 0) rotate(${dx * 0.018}deg)`
-    }
+  function onPointerMove(e: PointerEvent<HTMLUListElement>) {
+    if (!dragRef.current.active) return
+    const dx = e.clientX - dragRef.current.startX
+    dragRef.current.dx = dx
+    if (Math.abs(dx) > 6) dragRef.current.moved = true
+    setDragOffsetPx(dx)
   }
 
-  function finishDrag(e: PointerEvent<HTMLDivElement>) {
-    const state = dragStateRef.current
-    if (!state.active) return
-    state.active = false
-    const dx = state.dx
-    state.dx = 0
+  function onPointerEnd(e: PointerEvent<HTMLUListElement>) {
+    if (!dragRef.current.active) return
+    const { dx } = dragRef.current
+    dragRef.current.active = false
+    setIsDragging(false)
+    setDragOffsetPx(0)
+    setEnableTransition(true)
     try {
       e.currentTarget.releasePointerCapture(e.pointerId)
     } catch {
-      // Ignore if pointer capture already released
+      // Ignore already released capture
     }
 
-    const threshold = 55
-    if (Math.abs(dx) >= threshold) {
-      if (dx < 0) {
-        goToCert(nextIdx, 1)
-      } else {
-        goToCert(prevIdx, -1)
-      }
-      return
-    }
-
-    const card = certFrameRef.current
-    if (card) {
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        card.style.transform = ''
-        return
-      }
-      animate(card, {
-        translateX: [dx * 0.45, 0],
-        rotate: [dx * 0.018, 0],
-        duration: 280,
-        ease: 'outBack(1.6)',
-      })
+    const threshold = Math.max(48, slideMetrics.width * 0.14)
+    if (dx <= -threshold) {
+      stepNext()
+    } else if (dx >= threshold) {
+      stepPrev()
     }
   }
 
-  // Smooth directional slide animation whenever certificate index changes
-  useEffect(() => {
-    if (!hasMountedCert.current) {
-      hasMountedCert.current = true
-      return
-    }
-    const card = certFrameRef.current
-    if (!card) return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      card.style.transform = ''
-      return
-    }
-    const dir = slideDirRef.current
-    animate(card, {
-      opacity: [0.3, 1],
-      translateX: [dir * 68, 0],
-      rotate: [dir * 2.5, 0],
-      scale: [0.96, 1],
-      duration: 380,
-      ease: 'outBack(1.3)',
-    })
-    if (certCaptionRef.current) {
-      animate(certCaptionRef.current, {
-        opacity: [0.35, 1],
-        translateY: [10, 0],
-        duration: 280,
-        ease: 'outQuad',
-      })
-    }
-  }, [certIndex])
+  const stride = slideMetrics.width + slideMetrics.gap
+  const trackShiftPx = -trackPos * stride + dragOffsetPx
+
+  return (
+    <div
+      id="sertifikat"
+      aria-roledescription="carousel"
+      aria-label="Carousel Sertifikat dan Pencapaian"
+      className="relative scroll-mt-16 overflow-x-clip bg-canvas py-12 sm:py-16 md:py-24"
+    >
+      {/* Top heading */}
+      <div data-cert-heading-block className="relative mx-auto max-w-[1200px] px-5 text-center sm:px-6">
+        <h2 className="font-display text-[clamp(1.9rem,8vw,4.5rem)] leading-[0.98] text-ink uppercase">
+          <span className="inline-block -rotate-2">
+            <GrainText>Sertifikat &amp; Pencapaian</GrainText>
+          </span>
+        </h2>
+        <p className="mx-auto mt-2.5 max-w-[54ch] text-xs leading-relaxed text-muted sm:text-sm">
+          {SITE.experience.certsNote}
+        </p>
+      </div>
+
+      {/* Giant scrolling background marquee words (original style like LogoWall) */}
+      <div
+        data-cert-marquee
+        aria-hidden="true"
+        className="pointer-events-none relative mt-7 overflow-hidden select-none sm:mt-8"
+      >
+        <div className="flex w-max animate-marquee-slow items-center gap-8 sm:gap-12">
+          {[
+            ...SITE.experience.certsMarquee,
+            ...SITE.experience.certsMarquee,
+            ...SITE.experience.certsMarquee,
+            ...SITE.experience.certsMarquee,
+          ].map((word, idx) => (
+            <span
+              key={`${word}-${idx}`}
+              className={`font-display text-[clamp(2.6rem,8.5vw,7rem)] leading-[0.9] uppercase ${
+                idx % 3 === 1 ? 'text-ink' : 'text-ink/15'
+              }`}
+            >
+              {word}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      {/* Full-bleed horizontal sliding track with peeking adjacent slides */}
+      <div data-cert-stage ref={viewportRef} className="relative -mt-4 sm:-mt-6 md:-mt-8">
+        <div className="relative overflow-hidden py-4">
+          <ul
+            ref={trackRef}
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerUp={onPointerEnd}
+            onPointerCancel={onPointerEnd}
+            onTransitionEnd={handleTransitionEnd}
+            tabIndex={0}
+            onKeyDown={(e) => {
+              if (e.key === 'ArrowRight') {
+                e.preventDefault()
+                stepNext()
+              } else if (e.key === 'ArrowLeft') {
+                e.preventDefault()
+                stepPrev()
+              }
+            }}
+            className={`flex touch-pan-y gap-4 select-none focus-visible:outline-none sm:gap-7 ${
+              isDragging ? 'cursor-grabbing' : 'cursor-grab'
+            }`}
+            style={{
+              paddingLeft: `calc(50% - ${slideMetrics.width / 2}px)`,
+              paddingRight: `calc(50% - ${slideMetrics.width / 2}px)`,
+              transform: `translate3d(${trackShiftPx}px, 0, 0)`,
+              transition: enableTransition
+                ? 'transform 460ms cubic-bezier(0.22, 1, 0.36, 1)'
+                : 'none',
+            }}
+          >
+            {extended.map((cert, idx) => {
+              const isCurrent = idx === trackPos
+              const realIdx = ((idx - 1) % count + count) % count
+              const tiltClass = isCurrent
+                ? 'rotate-0 scale-100 opacity-100 shadow-panel'
+                : idx < trackPos
+                  ? '-rotate-2 scale-[0.9] opacity-55 shadow-card hover:opacity-80'
+                  : 'rotate-2 scale-[0.9] opacity-55 shadow-card hover:opacity-80'
+
+              return (
+                <li
+                  key={`${cert.id}-${idx}`}
+                  ref={idx === 0 ? firstSlideRef : undefined}
+                  aria-roledescription="slide"
+                  aria-label={`${realIdx + 1} dari ${count}: ${cert.title}`}
+                  aria-hidden={!isCurrent}
+                  onClick={() => {
+                    if (dragRef.current.moved) return
+                    if (!isCurrent) {
+                      if (idx < trackPos) stepPrev()
+                      else stepNext()
+                    }
+                  }}
+                  className={`w-[82vw] max-w-[680px] shrink-0 sm:w-[70vw] md:w-[62vw] lg:w-[640px] ${
+                    !isCurrent ? 'cursor-pointer' : ''
+                  }`}
+                >
+                  <div
+                    className={`relative rounded-xl border-[3px] border-ink bg-forest p-2 transition-[transform,opacity,box-shadow] duration-400 ease-out sm:rounded-2xl sm:p-2.5 md:p-3 ${tiltClass}`}
+                  >
+                    <Grain color={DARK} opacity={0.45} />
+                    <div className="relative mb-2 flex items-center justify-between px-1">
+                      <div className="flex items-center gap-1.5" aria-hidden="true">
+                        <span className="h-2.5 w-2.5 rounded-full border border-ink bg-coral sm:h-3 sm:w-3" />
+                        <span className="h-2.5 w-2.5 rounded-full border border-ink bg-sun sm:h-3 sm:w-3" />
+                        <span className="h-2.5 w-2.5 rounded-full border border-ink bg-primary sm:h-3 sm:w-3" />
+                      </div>
+                      <span className="font-mono text-[10px] text-on-dark/80 tabular-nums sm:text-[11px]">
+                        {cert.code} · {cert.year}
+                      </span>
+                    </div>
+                    <div className="pointer-events-none relative">
+                      <CertificateCardVisual cert={cert} />
+                    </div>
+                  </div>
+                </li>
+              )
+            })}
+          </ul>
+
+          {/* Flanking desktop arrows positioned on edges of the centered active slide */}
+          <button
+            type="button"
+            onClick={stepPrev}
+            aria-label="Sertifikat sebelumnya"
+            style={{ left: `max(0.75rem, calc(50% - ${slideMetrics.width / 2}px - 1.5rem))` }}
+            className="absolute top-1/2 z-20 hidden h-12 w-12 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border-[3px] border-ink bg-paper text-ink shadow-btn-outline transition-[transform,box-shadow] duration-150 sm:inline-flex"
+          >
+            <ChevronLeft className="h-6 w-6" strokeWidth={2.4} />
+          </button>
+
+          <button
+            type="button"
+            onClick={stepNext}
+            aria-label="Sertifikat berikutnya"
+            style={{ right: `max(0.75rem, calc(50% - ${slideMetrics.width / 2}px - 1.5rem))` }}
+            className="absolute top-1/2 z-20 hidden h-12 w-12 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border-[3px] border-ink bg-paper text-ink shadow-btn-outline transition-[transform,box-shadow] duration-150 sm:inline-flex"
+          >
+            <ChevronRight className="h-6 w-6" strokeWidth={2.4} />
+          </button>
+        </div>
+      </div>
+
+      {/* Original centered caption + description + dots + mobile arrows */}
+      <div data-cert-caption-block className="mx-auto mt-6 max-w-2xl px-5 text-center sm:mt-8 sm:px-6">
+        <div ref={captionRef} className="flex flex-col items-center gap-2.5 sm:gap-3">
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            <Tag variant={activeCert.badgeColor}>{activeCert.category}</Tag>
+            <h3 className="font-sans text-base font-bold text-ink sm:text-lg md:text-xl">
+              {activeCert.title}
+            </h3>
+          </div>
+          <p className="max-w-[54ch] text-xs leading-relaxed text-muted sm:text-sm md:text-base">
+            {activeCert.description}
+          </p>
+        </div>
+
+        {/* Dots + Mobile arrows */}
+        <div className="mt-5 flex items-center justify-center gap-4 sm:mt-6">
+          <button
+            type="button"
+            onClick={stepPrev}
+            aria-label="Sertifikat sebelumnya"
+            className="inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border-2 border-ink bg-paper text-ink shadow-btn-outline transition-[transform,box-shadow] duration-150 sm:hidden"
+          >
+            <ChevronLeft className="h-5 w-5" strokeWidth={2.2} />
+          </button>
+
+          <div className="flex items-center gap-2.5" role="tablist" aria-label="Pilih slide sertifikat">
+            {CERTIFICATES.map((cert, idx) => (
+              <button
+                key={cert.id}
+                type="button"
+                role="tab"
+                aria-selected={idx === activeIdx}
+                aria-label={`Tampilkan ${cert.title}`}
+                onClick={() => jumpTo(idx)}
+                className={`h-3 cursor-pointer rounded-full border-2 border-ink transition-[width,background-color] duration-200 ${
+                  idx === activeIdx ? 'w-8 bg-primary' : 'w-3 bg-paper hover:bg-lime'
+                }`}
+              />
+            ))}
+          </div>
+
+          <button
+            type="button"
+            onClick={stepNext}
+            aria-label="Sertifikat berikutnya"
+            className="inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border-2 border-ink bg-paper text-ink shadow-btn-outline transition-[transform,box-shadow] duration-150 sm:hidden"
+          >
+            <ChevronRight className="h-5 w-5" strokeWidth={2.2} />
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export function Experience() {
+  const sectionRef = useRef<HTMLElement>(null)
 
   useEffect(() => {
     const el = sectionRef.current
     if (!el) return
 
-    const observers: IntersectionObserver[] = []
+    const cleanups: Array<() => void> = []
 
     const scope = createScope({
       root: sectionRef,
@@ -460,9 +683,9 @@ export function Experience() {
 
       startAmbientBob(el)
 
-      const observeOnce = (target: HTMLElement, onEnter: () => void) => {
-        const obs = observeOnScreen(target, onEnter)
-        if (obs) observers.push(obs)
+      const observeOnce = (target: HTMLElement, onEnter: () => void, triggerRatio?: number) => {
+        const stop = observeOnScreen(target, onEnter, { triggerRatio })
+        if (stop) cleanups.push(stop)
       }
 
       // 1a) Experience illustration block
@@ -479,35 +702,35 @@ export function Experience() {
           const tl = createTimeline()
           tl.add(artBlock.querySelectorAll('[data-exp-duo]'), {
             opacity: [0, 1],
-            translateY: [38, 0],
+            translateY: [42, 0],
             scale: [0.93, 1],
-            duration: 560,
-            ease: 'outBack(1.3)',
+            duration: 920,
+            ease: 'outBack(1.2)',
           })
           tl.add(
             artBlock.querySelectorAll('[data-exp-badge]'),
             {
               opacity: [0, 1],
-              scale: [0.75, 1],
+              scale: [0.78, 1],
               rotate: [-10, 0],
-              duration: 450,
-              delay: stagger(90),
-              ease: 'outBack(1.6)',
+              duration: 760,
+              delay: stagger(150),
+              ease: 'outBack(1.35)',
             },
-            180,
+            280,
           )
           tl.add(
             artBlock.querySelectorAll('[data-exp-bubble]'),
             {
               opacity: [0, 1],
-              translateX: [-24, 0],
-              scale: [0.75, 1],
-              duration: 460,
-              ease: 'outBack(1.6)',
+              translateX: [-28, 0],
+              scale: [0.78, 1],
+              duration: 780,
+              ease: 'outBack(1.35)',
             },
-            240,
+            380,
           )
-          drawScribbles(artBlock, { delay: 320, duration: 680 })
+          drawScribbles(artBlock, { delay: 540, duration: 1100 })
         })
       }
 
@@ -525,24 +748,24 @@ export function Experience() {
           const tl = createTimeline()
           tl.add(copyBlock.querySelectorAll('[data-exp-title]'), {
             opacity: [0, 1],
-            translateY: [28, 0],
+            translateY: [32, 0],
             scale: [0.94, 1],
-            duration: 480,
-            delay: stagger(85),
-            ease: 'outBack(1.3)',
+            duration: 840,
+            delay: stagger(150),
+            ease: 'outBack(1.2)',
           })
           tl.add(
             copyBlock.querySelectorAll('[data-exp-copy]'),
             {
               opacity: [0, 1],
-              translateY: [18, 0],
-              duration: 420,
-              delay: stagger(75),
+              translateY: [22, 0],
+              duration: 740,
+              delay: stagger(130),
               ease: 'outQuad',
             },
-            180,
+            300,
           )
-          drawScribbles(copyBlock, { delay: 300, duration: 760 })
+          drawScribbles(copyBlock, { delay: 500, duration: 1200 })
         })
       }
 
@@ -552,25 +775,25 @@ export function Experience() {
         observeOnce(jobWrap, () => {
           animate(jobWrap, {
             opacity: [0, 1],
-            translateY: [32, 0],
+            translateY: [36, 0],
             scale: [0.96, 1],
-            duration: 560,
-            ease: 'outBack(1.25)',
+            duration: 900,
+            ease: 'outBack(1.2)',
           })
         })
       })
 
-      // 3) Certificates pieces individually triggered when they enter the screen
+      // 3) Certificates pieces triggered as each reaches mid-screen
       const certHeading = el.querySelector<HTMLElement>('[data-cert-heading-block]')
       if (certHeading) {
         certHeading.style.opacity = '0'
         observeOnce(certHeading, () => {
           animate(certHeading, {
             opacity: [0, 1],
-            translateY: [26, 0],
+            translateY: [30, 0],
             scale: [0.95, 1],
-            duration: 500,
-            ease: 'outBack(1.3)',
+            duration: 840,
+            ease: 'outBack(1.2)',
           })
         })
       }
@@ -581,8 +804,8 @@ export function Experience() {
         observeOnce(certMarquee, () => {
           animate(certMarquee, {
             opacity: [0, 1],
-            translateX: [-28, 0],
-            duration: 500,
+            translateY: [22, 0],
+            duration: 780,
             ease: 'outQuad',
           })
         })
@@ -594,10 +817,10 @@ export function Experience() {
         observeOnce(certStage, () => {
           animate(certStage, {
             opacity: [0, 1],
-            translateY: [30, 0],
-            scale: [0.95, 1],
-            duration: 540,
-            ease: 'outBack(1.25)',
+            translateY: [36, 0],
+            scale: [0.96, 1],
+            duration: 900,
+            ease: 'outBack(1.2)',
           })
         })
       }
@@ -605,19 +828,23 @@ export function Experience() {
       const certCaption = el.querySelector<HTMLElement>('[data-cert-caption-block]')
       if (certCaption) {
         certCaption.style.opacity = '0'
-        observeOnce(certCaption, () => {
-          animate(certCaption, {
-            opacity: [0, 1],
-            translateY: [16, 0],
-            duration: 420,
-            ease: 'outQuad',
-          })
-        })
+        observeOnce(
+          certCaption,
+          () => {
+            animate(certCaption, {
+              opacity: [0, 1],
+              translateY: [20, 0],
+              duration: 720,
+              ease: 'outQuad',
+            })
+          },
+          0.74,
+        )
       }
     })
 
     return () => {
-      for (const obs of observers) obs.disconnect()
+      for (const fn of cleanups) fn()
       scope.revert()
     }
   }, [])
@@ -629,9 +856,8 @@ export function Experience() {
       aria-labelledby="experience-heading"
       className="overflow-x-clip bg-canvas"
     >
-      <div className="mx-auto max-w-[1100px] px-5 py-12 md:py-20">
-        <div data-exp-top className="grid items-center gap-8 lg:grid-cols-2">
-          {/* Di HP ilustrasi ada di bawah teks */}
+      <div className="mx-auto max-w-[1100px] px-5 py-10 sm:px-6 sm:py-14 md:py-20">
+        <div data-exp-top className="grid items-center gap-6 sm:gap-8 lg:grid-cols-2">
           <div data-exp-art-block className="order-2 lg:order-none">
             <ExperienceArt />
           </div>
@@ -639,174 +865,35 @@ export function Experience() {
           <div data-exp-copy-block className="text-center lg:text-left">
             <h2 id="experience-heading" className="sr-only">Perjalanan karir saya</h2>
             <ExperienceTitle />
-            <p data-exp-copy className="mx-auto mt-3 max-w-[44ch] text-base leading-relaxed text-muted md:text-lg lg:mx-0">
+            <p data-exp-copy className="mx-auto mt-3 max-w-[44ch] text-sm leading-relaxed text-muted sm:text-base md:text-lg lg:mx-0">
               Dari belajar, membangun, hingga berkolaborasi, berikut adalah beberapa pengalaman yang membentuk
               perjalanan saya hingga sekarang.
             </p>
-            <div data-exp-copy className="mt-7 flex flex-wrap items-center justify-center gap-3 lg:justify-start">
-              <Button href="#kontak" variant="alt">
+            <div data-exp-copy className="mt-6 flex flex-wrap items-center justify-center gap-2.5 sm:mt-7 sm:gap-3 lg:justify-start">
+              <Button href="#kontak" variant="alt" size="sm">
                 <FileText className="h-4 w-4" strokeWidth={2.2} />
                 {SITE.experience.ctaPrimary}
               </Button>
-              <Button href="#kontak" variant="primary">
+              <Button href="#kontak" variant="primary" size="sm">
                 {SITE.experience.ctaSecondary}
               </Button>
             </div>
           </div>
         </div>
 
-        <div className="relative mx-auto mt-10 flex max-w-[920px] flex-col gap-6">
-          <Sparks className="-top-8 -left-4 -rotate-90 stroke-primary md:-left-14" />
-          <Plus className="top-1/3 -left-3 md:-left-12" />
-          <Plus className="top-1/2 -right-3 md:-right-12" />
+        <div className="relative mx-auto mt-10 flex max-w-[920px] flex-col gap-6 sm:mt-12">
+          <Sparks className="-top-6 -left-2 -rotate-90 stroke-primary sm:-top-8 sm:-left-4 md:-left-14" />
+          <Plus className="top-1/3 -left-2 md:-left-12" />
+          <Plus className="top-1/2 -right-2 md:-right-12" />
           {JOBS.map((job, i) => (
             <div data-exp-job key={job.company}>
-              <JobCard job={job} tilt={i % 2 ? 'rotate-[0.8deg]' : '-rotate-[1.2deg]'} />
+              <JobCard job={job} tilt={i % 2 ? 'rotate-[0.6deg] sm:rotate-[0.8deg]' : '-rotate-[0.8deg] sm:-rotate-[1.2deg]'} />
             </div>
           ))}
         </div>
       </div>
 
-      {/* Sertifikat: desain tetap, ditambah bintik */}
-      <div
-        id="sertifikat"
-        className="relative scroll-mt-16 overflow-x-clip bg-canvas py-16 md:py-24"
-      >
-
-        <div data-cert-heading-block className="relative mx-auto max-w-[1200px] px-6 text-center">
-          <h2 className="font-display text-[clamp(2.5rem,6.5vw,4.5rem)] leading-none text-ink uppercase">
-            <span className="inline-block -rotate-2">
-              <GrainText>Sertifikat &amp; Pencapaian</GrainText>
-            </span>
-          </h2>
-          <p className="mx-auto mt-2 max-w-[56ch] text-sm text-muted">{SITE.experience.certsNote}</p>
-        </div>
-
-        {/* Giant scrolling background marquee words */}
-        <div aria-hidden="true" className="pointer-events-none relative mt-8 overflow-hidden select-none">
-          <div data-cert-marquee>
-            <div className="flex w-max animate-marquee-slow items-center gap-12">
-            {[
-              ...SITE.experience.certsMarquee,
-              ...SITE.experience.certsMarquee,
-              ...SITE.experience.certsMarquee,
-              ...SITE.experience.certsMarquee,
-            ].map((word, idx) => (
-              <span
-                key={`${word}-${idx}`}
-                className={`font-display text-[clamp(3rem,8.5vw,7rem)] leading-[0.9] uppercase ${
-                  idx % 3 === 1 ? 'text-ink' : 'text-ink/15'
-                }`}
-              >
-                {word}
-              </span>
-            ))}
-            </div>
-          </div>
-        </div>
-
-        <div className="relative mx-auto -mt-4 max-w-[1280px] px-6 md:-mt-8">
-          <div data-cert-stage className="flex items-center justify-center gap-4 pb-3 lg:gap-8">
-            {/* Left peek card */}
-            <button
-              type="button"
-              onClick={() => goToCert(prevIdx, -1)}
-              aria-label={`Lihat sertifikat sebelumnya: ${CERTIFICATES[prevIdx].title}`}
-              className="relative hidden w-[220px] shrink-0 -rotate-3 cursor-pointer overflow-hidden rounded-lg border-2 border-ink bg-forest p-2 opacity-75 shadow-card transition-[transform,opacity] duration-200 hover:opacity-100 lg:block"
-            >
-              <Grain color={DARK} opacity={0.4} />
-              <span className="relative block">
-                <CertificateCardVisual cert={CERTIFICATES[prevIdx]} compact />
-              </span>
-            </button>
-
-            {/* Prev button */}
-            <button
-              type="button"
-              onClick={() => goToCert(prevIdx, -1)}
-              aria-label="Sertifikat sebelumnya"
-              className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border-2 border-ink bg-paper text-ink shadow-btn-outline transition-[transform,box-shadow] duration-150"
-            >
-              <ChevronLeft className="h-5 w-5" strokeWidth={2.2} />
-            </button>
-
-            {/* Active certificate frame (draggable / swipeable) */}
-            <div
-              ref={certFrameRef}
-              onPointerDown={handlePointerDown}
-              onPointerMove={handlePointerMove}
-              onPointerUp={finishDrag}
-              onPointerCancel={finishDrag}
-              className="relative w-full max-w-[660px] cursor-grab touch-pan-y select-none overflow-hidden rounded-lg border-2 border-ink bg-forest p-2.5 shadow-panel active:cursor-grabbing md:p-3"
-            >
-              <Grain color={DARK} opacity={0.45} />
-              <div className="relative mb-2 flex items-center justify-between px-1.5">
-                <div className="flex items-center gap-1.5" aria-hidden="true">
-                  <span className="h-2.5 w-2.5 rounded-full border border-ink bg-coral" />
-                  <span className="h-2.5 w-2.5 rounded-full border border-ink bg-sun" />
-                  <span className="h-2.5 w-2.5 rounded-full border border-ink bg-primary" />
-                </div>
-                <span className="font-mono text-[11px] text-on-dark/80 tabular-nums">
-                  {activeCert.code} · {activeCert.year}
-                </span>
-              </div>
-              <div className="pointer-events-none relative">
-                <CertificateCardVisual cert={activeCert} />
-              </div>
-            </div>
-
-            {/* Next button */}
-            <button
-              type="button"
-              onClick={() => goToCert(nextIdx, 1)}
-              aria-label="Sertifikat berikutnya"
-              className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full border-2 border-ink bg-paper text-ink shadow-btn-outline transition-[transform,box-shadow] duration-150"
-            >
-              <ChevronRight className="h-5 w-5" strokeWidth={2.2} />
-            </button>
-
-            {/* Right peek card */}
-            <button
-              type="button"
-              onClick={() => goToCert(nextIdx, 1)}
-              aria-label={`Lihat sertifikat berikutnya: ${CERTIFICATES[nextIdx].title}`}
-              className="relative hidden w-[220px] shrink-0 rotate-3 cursor-pointer overflow-hidden rounded-lg border-2 border-ink bg-forest p-2 opacity-75 shadow-card transition-[transform,opacity] duration-200 hover:opacity-100 lg:block"
-            >
-              <Grain color={DARK} opacity={0.4} />
-              <span className="relative block">
-                <CertificateCardVisual cert={CERTIFICATES[nextIdx]} compact />
-              </span>
-            </button>
-          </div>
-
-          {/* Caption + dots */}
-          <div data-cert-caption-block className="mx-auto mt-8 flex max-w-2xl flex-col items-center gap-3 text-center">
-            <div ref={certCaptionRef} className="flex flex-col items-center gap-3">
-              <div className="flex flex-wrap items-center justify-center gap-2">
-                <Tag variant={activeCert.badgeColor}>{activeCert.category}</Tag>
-                <h3 className="font-sans text-lg font-bold text-ink md:text-xl">{activeCert.title}</h3>
-              </div>
-              <p className="max-w-[54ch] text-sm text-muted md:text-base">{activeCert.description}</p>
-            </div>
-
-            <div className="mt-2 flex items-center gap-2.5" role="tablist" aria-label="Pilih slide sertifikat">
-              {CERTIFICATES.map((cert, idx) => (
-                <button
-                  key={cert.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={idx === certIndex}
-                  aria-label={`Tampilkan ${cert.title}`}
-                  onClick={() => goToCert(idx, idx > certIndex ? 1 : -1)}
-                  className={`h-3 cursor-pointer rounded-full border-2 border-ink transition-[width,background-color] duration-200 ${
-                    idx === certIndex ? 'w-8 bg-primary' : 'w-3 bg-paper hover:bg-lime'
-                  }`}
-                />
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
+      <SentryCertCarousel />
     </section>
   )
 }

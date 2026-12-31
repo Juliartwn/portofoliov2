@@ -26,7 +26,7 @@ export const SITE = {
     secondaryCta: 'Sapa dulu',
   },
   logoWall: {
-    eyebrow: 'Bagian saat kita pamer tools',
+    eyebrow: 'Alat tempur desain & kode',
     heading: 'TOOLS YANG SAYA PAKAI',
     note: 'Murni tools yang menemani proyek pribadi website, desain UI/UX, dan pengalaman magang saya.',
   },

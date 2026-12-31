@@ -247,8 +247,8 @@ export function HeroArt({
         opacity: [0, 1],
         translateY: [-42, 0],
         scale: [0.94, 1],
-        duration: 580,
-        ease: 'outBack(1.4)',
+        duration: 920,
+        ease: 'outBack(1.25)',
       })
 
       tl.add(
@@ -257,10 +257,10 @@ export function HeroArt({
           opacity: [0, 1],
           translateY: [48, 0],
           scale: [0.92, 1],
-          duration: 640,
-          ease: 'outBack(1.25)',
+          duration: 1020,
+          ease: 'outBack(1.2)',
         },
-        140,
+        220,
       )
 
       tl.add(
@@ -270,11 +270,11 @@ export function HeroArt({
           translateX: [-34, 0],
           translateY: [18, 0],
           rotate: [-8, 0],
-          duration: 520,
-          delay: stagger(75),
-          ease: 'outBack(1.45)',
+          duration: 840,
+          delay: stagger(130),
+          ease: 'outBack(1.3)',
         },
-        240,
+        380,
       )
 
       tl.add(
@@ -284,11 +284,11 @@ export function HeroArt({
           translateX: [34, 0],
           translateY: [18, 0],
           rotate: [8, 0],
-          duration: 520,
-          delay: stagger(75),
-          ease: 'outBack(1.45)',
+          duration: 840,
+          delay: stagger(130),
+          ease: 'outBack(1.3)',
         },
-        280,
+        440,
       )
 
       tl.add(
@@ -297,11 +297,11 @@ export function HeroArt({
           opacity: [0, 1],
           scale: [0.75, 1],
           translateY: [22, 0],
-          duration: 460,
-          delay: stagger(70),
-          ease: 'outBack(1.6)',
+          duration: 760,
+          delay: stagger(120),
+          ease: 'outBack(1.4)',
         },
-        360,
+        560,
       )
 
       tl.add(
@@ -311,10 +311,10 @@ export function HeroArt({
           translateY: [28, 0],
           rotate: [-10, 0],
           scale: [0.85, 1],
-          duration: 460,
-          ease: 'outBack(1.6)',
+          duration: 760,
+          ease: 'outBack(1.4)',
         },
-        440,
+        680,
       )
 
       tl.add(
@@ -324,15 +324,15 @@ export function HeroArt({
           translateY: [28, 0],
           rotate: [10, 0],
           scale: [0.85, 1],
-          duration: 460,
-          ease: 'outBack(1.6)',
+          duration: 760,
+          ease: 'outBack(1.4)',
         },
-        500,
+        780,
       )
 
       const el = root.current
       if (el) {
-        drawScribbles(el, { delay: 420, duration: 760 })
+        drawScribbles(el, { delay: 680, duration: 1200 })
         startAmbientBob(el)
       }
     })

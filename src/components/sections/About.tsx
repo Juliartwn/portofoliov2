@@ -46,7 +46,7 @@ export function About() {
   useEffect(() => {
     const el = root.current
     if (!el) return
-    const observers: IntersectionObserver[] = []
+    const cleanups: Array<() => void> = []
 
     const scope = createScope({
       root,
@@ -74,43 +74,43 @@ export function About() {
         for (const node of nodes) node.style.opacity = '0'
         prepareScribbles(artGroup)
 
-        const obs = observeOnScreen(artGroup, () => {
+        const stop = observeOnScreen(artGroup, () => {
           const tl = createTimeline()
           tl.add(artGroup.querySelectorAll('[data-about-art]'), {
             opacity: [0, 1],
-            translateY: [38, 0],
+            translateY: [40, 0],
             scale: [0.94, 1],
-            duration: 560,
-            ease: 'outBack(1.25)',
+            duration: 920,
+            ease: 'outBack(1.2)',
           })
           tl.add(
             artGroup.querySelectorAll('[data-about-badge-l]'),
             {
               opacity: [0, 1],
-              translateX: [-24, 0],
-              translateY: [14, 0],
+              translateX: [-28, 0],
+              translateY: [16, 0],
               rotate: [-10, 0],
-              duration: 460,
-              ease: 'outBack(1.5)',
+              duration: 780,
+              ease: 'outBack(1.3)',
             },
-            180,
+            280,
           )
           tl.add(
             artGroup.querySelectorAll('[data-about-badge-r]'),
             {
               opacity: [0, 1],
-              translateX: [24, 0],
-              translateY: [14, 0],
+              translateX: [28, 0],
+              translateY: [16, 0],
               rotate: [10, 0],
-              duration: 460,
-              delay: stagger(80),
-              ease: 'outBack(1.5)',
+              duration: 780,
+              delay: stagger(140),
+              ease: 'outBack(1.3)',
             },
-            220,
+            360,
           )
-          drawScribbles(artGroup, { delay: 340, duration: 700 })
+          drawScribbles(artGroup, { delay: 560, duration: 1120 })
         })
-        if (obs) observers.push(obs)
+        if (stop) cleanups.push(stop)
       }
 
       const copyGroup = el.querySelector<HTMLElement>('[data-about-copy-block]')
@@ -121,45 +121,45 @@ export function About() {
         for (const node of nodes) node.style.opacity = '0'
         prepareScribbles(copyGroup)
 
-        const obs = observeOnScreen(copyGroup, () => {
+        const stop = observeOnScreen(copyGroup, () => {
           const tl = createTimeline()
           tl.add(copyGroup.querySelectorAll('[data-about-badge-l]'), {
             opacity: [0, 1],
             scale: [0.82, 1],
             rotate: [-8, 0],
-            duration: 440,
-            ease: 'outBack(1.5)',
+            duration: 760,
+            ease: 'outBack(1.3)',
           })
           tl.add(
             copyGroup.querySelectorAll('[data-about-title]'),
             {
               opacity: [0, 1],
-              translateY: [28, 0],
+              translateY: [32, 0],
               scale: [0.95, 1],
-              duration: 500,
-              delay: stagger(90),
-              ease: 'outBack(1.3)',
+              duration: 860,
+              delay: stagger(150),
+              ease: 'outBack(1.2)',
             },
-            80,
+            140,
           )
           tl.add(
             copyGroup.querySelectorAll('[data-about-copy]'),
             {
               opacity: [0, 1],
-              translateY: [20, 0],
-              duration: 440,
+              translateY: [24, 0],
+              duration: 780,
               ease: 'outQuad',
             },
-            220,
+            380,
           )
-          drawScribbles(copyGroup, { delay: 360, duration: 780 })
+          drawScribbles(copyGroup, { delay: 560, duration: 1200 })
         })
-        if (obs) observers.push(obs)
+        if (stop) cleanups.push(stop)
       }
     })
 
     return () => {
-      for (const obs of observers) obs.disconnect()
+      for (const fn of cleanups) fn()
       scope.revert()
     }
   }, [])
@@ -167,7 +167,7 @@ export function About() {
   return (
     <section id="tentang" ref={root} className="relative overflow-x-clip bg-canvas text-ink">
 
-      <div className="relative mx-auto grid max-w-[1280px] items-center gap-8 px-4 py-12 sm:px-6 md:grid-cols-[85fr_83fr] md:py-24">
+      <div className="relative mx-auto grid max-w-[1280px] items-center gap-6 px-5 py-10 sm:gap-8 sm:px-6 md:grid-cols-[85fr_83fr] md:py-24">
         {/* Foto di dalam jendela + maskot */}
         <div data-about-art-block className="order-2 md:order-none">
         <svg viewBox="905 125 895 635" role="img" aria-label={ABOUT.photoAlt} className="mx-auto block h-auto w-full max-w-[560px] md:max-w-none">
@@ -367,10 +367,10 @@ export function About() {
             </g>
           </svg>
 
-          <p data-about-copy className="mx-auto mt-4 max-w-[34ch] text-center md:mx-0 md:text-left text-lg leading-relaxed text-muted md:ml-[14%] md:text-[1.35rem]">
+          <p data-about-copy className="mx-auto mt-3 max-w-[34ch] text-center text-base leading-relaxed text-muted sm:mt-4 sm:text-lg md:mx-0 md:ml-[14%] md:text-left md:text-[1.35rem]">
             {ABOUT.text}
           </p>
-          <svg aria-hidden="true" viewBox="955 725 290 70" className="mx-auto mt-5 block w-52 md:mx-0 md:ml-[18%] fill-none stroke-primary">
+          <svg aria-hidden="true" viewBox="955 725 290 70" className="mx-auto mt-4 block w-40 fill-none stroke-primary sm:mt-5 sm:w-52 md:mx-0 md:ml-[18%]">
             <path data-scribble d="M965 775 C1050 748 1150 738 1228 740 L1025 782 C1080 766 1130 765 1175 768"
               strokeWidth="11" strokeLinecap="round" strokeLinejoin="round" />
           </svg>

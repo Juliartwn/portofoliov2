@@ -16,6 +16,7 @@ export default function App() {
   const handleDone = useCallback(() => setLoaderDone(true), [])
 
   useEffect(() => {
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' })
     function handlePopState() {
       setPathname(getPathname())
     }

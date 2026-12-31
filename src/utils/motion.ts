@@ -27,7 +27,7 @@ export function drawScribbles(
   container: ParentNode,
   options: { delay?: number; duration?: number } = {},
 ) {
-  const { delay = 220, duration = 760 } = options
+  const { delay = 360, duration = 1200 } = options
   const paths = prepareScribbles(container)
   const drawable = paths.filter((p) => {
     const val = parseFloat(p.style.strokeDasharray)
@@ -36,12 +36,12 @@ export function drawScribbles(
   if (drawable.length === 0) return
 
   animate(drawable, {
-    strokeDashoffset: (target) => {
+    strokeDashoffset: (target: unknown) => {
       const len = parseFloat((target as SVGPathElement).style.strokeDasharray) || 0
       return [len, 0]
     },
     duration,
-    delay: stagger(140, { start: delay }),
+    delay: stagger(200, { start: delay }),
     ease: 'inOutCubic',
   })
 }
@@ -72,42 +72,70 @@ export function startAmbientBob(container: ParentNode) {
   })
 }
 
+/** Default trigger ratio: 0.62 = around the middle of the user's viewport. */
+const MID_VIEWPORT_RATIO = 0.62
+
 /**
- * Observes a single element and invokes `onEnter` as soon as it appears on screen.
- * Triggers immediately if already in (or scrolled above) the viewport.
+ * Observes a target element and invokes `onEnter` when it reaches the middle
+ * of the user's screen (or immediately if already above that line / user hits
+ * the bottom of the page so nothing can stay permanently hidden).
+ * Returns a cleanup function that removes both IntersectionObserver and scroll listener.
  */
 export function observeOnScreen(
   target: Element,
   onEnter: () => void,
-  options: IntersectionObserverInit = { threshold: 0.04, rootMargin: '0px 0px -2% 0px' },
-): IntersectionObserver | null {
+  options: { triggerRatio?: number } = {},
+): (() => void) | null {
+  const ratio = options.triggerRatio ?? MID_VIEWPORT_RATIO
   let fired = false
-  const run = () => {
+  let observer: IntersectionObserver | null = null
+
+  const cleanup = () => {
+    observer?.disconnect()
+    observer = null
+    window.removeEventListener('scroll', check)
+    window.removeEventListener('resize', check)
+  }
+
+  const fire = () => {
     if (fired) return
     fired = true
+    cleanup()
     onEnter()
   }
 
-  const rect = target.getBoundingClientRect()
-  if (rect.top < window.innerHeight * 0.98 && rect.bottom > -20) {
-    run()
-    return null
-  }
-  if (rect.top < 0) {
-    run()
-    return null
+  const check = () => {
+    if (fired) return
+    const rect = target.getBoundingClientRect()
+    const triggerY = window.innerHeight * ratio
+    const atBottom =
+      window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 48
+
+    if (rect.top <= triggerY || atBottom) {
+      fire()
+    }
   }
 
-  const observer = new IntersectionObserver((entries) => {
-    for (const entry of entries) {
-      if (entry.isIntersecting || entry.boundingClientRect.top < window.innerHeight * 0.98) {
-        observer.disconnect()
-        run()
-        break
+  // Initial check (handles elements already above mid-screen on mount)
+  check()
+  if (fired) return null
+
+  const bottomMarginPct = Math.round((1 - ratio) * 100)
+  observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting || entry.boundingClientRect.top <= window.innerHeight * ratio) {
+          fire()
+          break
+        }
       }
-    }
-  }, options)
+    },
+    { threshold: 0.01, rootMargin: `0px 0px -${bottomMarginPct}% 0px` },
+  )
 
   observer.observe(target)
-  return observer
+  window.addEventListener('scroll', check, { passive: true })
+  window.addEventListener('resize', check, { passive: true })
+
+  return cleanup
 }

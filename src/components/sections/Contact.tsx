@@ -116,7 +116,7 @@ export function Contact() {
   useEffect(() => {
     const el = sectionRef.current
     if (!el) return
-    const observers: IntersectionObserver[] = []
+    const cleanups: Array<() => void> = []
 
     const scope = createScope({
       root: sectionRef,
@@ -144,41 +144,41 @@ export function Contact() {
         for (const node of nodes) node.style.opacity = '0'
         prepareScribbles(copyBlock)
 
-        const obs = observeOnScreen(copyBlock, () => {
+        const stop = observeOnScreen(copyBlock, () => {
           const tl = createTimeline()
           tl.add(copyBlock.querySelectorAll('[data-contact-badge]'), {
             opacity: [0, 1],
             scale: [0.8, 1],
             rotate: [-12, 0],
-            duration: 440,
-            ease: 'outBack(1.55)',
+            duration: 760,
+            ease: 'outBack(1.3)',
           })
           tl.add(
             copyBlock.querySelectorAll('[data-contact-title]'),
             {
               opacity: [0, 1],
-              translateY: [28, 0],
+              translateY: [32, 0],
               scale: [0.94, 1],
-              duration: 500,
-              delay: stagger(90),
-              ease: 'outBack(1.3)',
+              duration: 860,
+              delay: stagger(150),
+              ease: 'outBack(1.2)',
             },
-            80,
+            140,
           )
           tl.add(
             copyBlock.querySelectorAll('[data-contact-copy]'),
             {
               opacity: [0, 1],
-              translateY: [20, 0],
-              duration: 440,
-              delay: stagger(75),
+              translateY: [24, 0],
+              duration: 740,
+              delay: stagger(130),
               ease: 'outQuad',
             },
-            200,
+            340,
           )
-          drawScribbles(copyBlock, { delay: 320, duration: 760 })
+          drawScribbles(copyBlock, { delay: 540, duration: 1200 })
         })
-        if (obs) observers.push(obs)
+        if (stop) cleanups.push(stop)
       }
 
       const artBlock = el.querySelector<HTMLElement>('[data-contact-right]')
@@ -188,58 +188,58 @@ export function Contact() {
         )
         for (const node of nodes) node.style.opacity = '0'
 
-        const obs = observeOnScreen(artBlock, () => {
+        const stop = observeOnScreen(artBlock, () => {
           const tl = createTimeline()
           tl.add(artBlock.querySelectorAll('[data-contact-monkey]'), {
             opacity: [0, 1],
-            translateY: [40, 0],
+            translateY: [44, 0],
             scale: [0.92, 1],
-            duration: 580,
-            ease: 'outBack(1.35)',
+            duration: 940,
+            ease: 'outBack(1.2)',
           })
           tl.add(
             artBlock.querySelectorAll('[data-contact-mail]'),
             {
               opacity: [0, 1],
-              scale: [0.65, 1],
-              translateY: [18, 0],
+              scale: [0.68, 1],
+              translateY: [20, 0],
               rotate: [-12, 0],
-              duration: 460,
-              ease: 'outBack(1.65)',
+              duration: 780,
+              ease: 'outBack(1.4)',
             },
-            180,
+            280,
           )
           tl.add(
             artBlock.querySelectorAll('[data-contact-plane]'),
             {
               opacity: [0, 1],
-              translateX: [-42, 0],
-              translateY: [28, 0],
+              translateX: [-46, 0],
+              translateY: [32, 0],
               rotate: [-12, 0],
-              duration: 540,
-              ease: 'outBack(1.35)',
+              duration: 880,
+              ease: 'outBack(1.25)',
             },
-            240,
+            380,
           )
           tl.add(
             artBlock.querySelectorAll('[data-contact-window]'),
             {
               opacity: [0, 1],
-              translateX: [28, 0],
-              translateY: [14, 0],
+              translateX: [32, 0],
+              translateY: [16, 0],
               rotate: [10, 0],
-              duration: 480,
-              ease: 'outBack(1.5)',
+              duration: 800,
+              ease: 'outBack(1.3)',
             },
-            300,
+            480,
           )
         })
-        if (obs) observers.push(obs)
+        if (stop) cleanups.push(stop)
       }
     })
 
     return () => {
-      for (const obs of observers) obs.disconnect()
+      for (const fn of cleanups) fn()
       scope.revert()
     }
   }, [])
@@ -281,19 +281,19 @@ export function Contact() {
         </defs>
       </svg>
 
-      <div className="relative mx-auto grid max-w-[1280px] items-center gap-8 px-4 py-10 sm:px-6 md:py-16 lg:grid-cols-[73fr_88fr]">
+      <div className="relative mx-auto grid max-w-[1280px] items-center gap-6 px-5 py-8 sm:gap-8 sm:px-6 md:py-16 lg:grid-cols-[73fr_88fr]">
         <div data-contact-left className="min-w-0">
           <h2 id="contact-heading" className="sr-only">Kontak: Yuk, ngobrol!</h2>
           <TitleArt ids={grain} />
           <TitleArt ids={grain} mobile />
 
           <div className="text-center lg:pl-[18%] lg:text-left">
-            <p data-contact-copy className="mx-auto mt-4 max-w-[36ch] lg:mx-0 text-lg leading-relaxed md:text-xl">{INTRO}</p>
+            <p data-contact-copy className="mx-auto mt-3 max-w-[36ch] text-sm leading-relaxed sm:mt-4 sm:text-base md:text-lg lg:mx-0 lg:text-xl">{INTRO}</p>
 
-            <div data-contact-copy className="mt-7 flex flex-col items-center gap-5 sm:flex-row sm:justify-center lg:justify-start">
+            <div data-contact-copy className="mt-6 flex flex-col items-center gap-4 sm:mt-7 sm:flex-row sm:justify-center sm:gap-5 lg:justify-start">
               <span className="relative inline-flex">
-                <Button href={`mailto:${SITE.email}`} variant="alt" size="lg">
-                  <Mail className="h-5 w-5" strokeWidth={2.2} />
+                <Button href={`mailto:${SITE.email}`} variant="alt" size="md">
+                  <Mail className="h-4.5 w-4.5 sm:h-5 sm:w-5" strokeWidth={2.2} />
                   Kirim email
                 </Button>
                 <svg aria-hidden="true" className="pointer-events-none absolute inset-1 h-[calc(100%-8px)] w-[calc(100%-8px)]">
@@ -302,13 +302,13 @@ export function Contact() {
                   </Grain>
                 </svg>
               </span>
-              <span aria-hidden="true" className="hidden h-14 w-0.5 bg-ink sm:block" />
-              <ul className="flex gap-3">
+              <span aria-hidden="true" className="hidden h-12 w-0.5 bg-ink sm:block" />
+              <ul className="flex gap-2.5 sm:gap-3">
                 {SOCIALS.map((s) => (
                   <li key={s.label}>
                     <a href={s.href} target="_blank" rel="noreferrer" aria-label={s.label}
-                      className="flex h-14 w-14 items-center justify-center rounded-2xl border-2 border-ink text-ink transition-transform hover:-translate-y-1">
-                      <svg aria-hidden="true" viewBox={s.viewBox} className="h-7 w-7 fill-current">
+                      className="flex h-11 w-11 items-center justify-center rounded-xl border-2 border-ink text-ink transition-transform hover:-translate-y-1 sm:h-13 sm:w-13 sm:rounded-2xl">
+                      <svg aria-hidden="true" viewBox={s.viewBox} className="h-5.5 w-5.5 fill-current sm:h-6.5 sm:w-6.5">
                         <path d={s.path} />
                       </svg>
                     </a>

@@ -141,7 +141,7 @@ export function Features() {
     const el = sectionRef.current
     if (!el) return
 
-    const observers: IntersectionObserver[] = []
+    const cleanups: Array<() => void> = []
 
     const scope = createScope({
       root: sectionRef,
@@ -162,8 +162,8 @@ export function Features() {
       startAmbientBob(el)
 
       const observeOnce = (target: HTMLElement, onEnter: () => void) => {
-        const obs = observeOnScreen(target, onEnter)
-        if (obs) observers.push(obs)
+        const stop = observeOnScreen(target, onEnter)
+        if (stop) cleanups.push(stop)
       }
 
       // Poster heading entrance
@@ -180,66 +180,66 @@ export function Features() {
           const tl = createTimeline()
           tl.add(headingEl.querySelectorAll('[data-feat-title]'), {
             opacity: [0, 1],
-            translateY: [32, 0],
+            translateY: [34, 0],
             scale: [0.94, 1],
-            duration: 520,
-            ease: 'outBack(1.3)',
+            duration: 880,
+            ease: 'outBack(1.2)',
           })
           tl.add(
             headingEl.querySelectorAll('[data-feat-sub]'),
             {
               opacity: [0, 1],
-              translateY: [22, 0],
+              translateY: [24, 0],
               scale: [0.92, 1],
-              duration: 460,
-              ease: 'outBack(1.45)',
+              duration: 780,
+              ease: 'outBack(1.3)',
             },
-            140,
+            240,
           )
           tl.add(
             headingEl.querySelectorAll('[data-feat-wave]'),
             {
               opacity: [0, 1],
-              translateY: [26, 0],
-              scale: [0.82, 1],
-              duration: 480,
-              ease: 'outBack(1.55)',
+              translateY: [28, 0],
+              scale: [0.84, 1],
+              duration: 820,
+              ease: 'outBack(1.35)',
             },
-            180,
+            300,
           )
           tl.add(
             headingEl.querySelectorAll('[data-feat-sticker-l]'),
             {
               opacity: [0, 1],
-              translateX: [-28, 0],
+              translateX: [-32, 0],
               rotate: [-10, 0],
-              duration: 460,
-              delay: stagger(80),
-              ease: 'outBack(1.5)',
+              duration: 780,
+              delay: stagger(140),
+              ease: 'outBack(1.3)',
             },
-            240,
+            380,
           )
           tl.add(
             headingEl.querySelectorAll('[data-feat-sticker-r]'),
             {
               opacity: [0, 1],
-              translateX: [28, 0],
+              translateX: [32, 0],
               rotate: [10, 0],
-              duration: 460,
-              delay: stagger(80),
-              ease: 'outBack(1.5)',
+              duration: 780,
+              delay: stagger(140),
+              ease: 'outBack(1.3)',
             },
-            280,
+            460,
           )
           tl.add(
             headingEl.querySelectorAll('[data-feat-intro]'),
             {
               opacity: [0, 1],
-              translateY: [18, 0],
-              duration: 440,
+              translateY: [22, 0],
+              duration: 760,
               ease: 'outQuad',
             },
-            300,
+            500,
           )
         })
       }
@@ -263,11 +263,11 @@ export function Features() {
           if (frame) {
             tl.add(frame, {
               opacity: [0, 1],
-              translateX: [dir * 38, 0],
-              translateY: [20, 0],
+              translateX: [dir * 42, 0],
+              translateY: [24, 0],
               rotate: [dir * 2.5, 0],
-              duration: 560,
-              ease: 'outBack(1.25)',
+              duration: 920,
+              ease: 'outBack(1.2)',
             })
           }
           if (mascot) {
@@ -275,13 +275,13 @@ export function Features() {
               mascot,
               {
                 opacity: [0, 1],
-                translateY: [34, 0],
-                scale: [0.8, 1],
+                translateY: [38, 0],
+                scale: [0.82, 1],
                 rotate: [dir * -10, 0],
-                duration: 520,
-                ease: 'outBack(1.7)',
+                duration: 860,
+                ease: 'outBack(1.4)',
               },
-              220,
+              340,
             )
           }
           if (textItems.length > 0) {
@@ -289,12 +289,12 @@ export function Features() {
               textItems,
               {
                 opacity: [0, 1],
-                translateY: [18, 0],
-                duration: 420,
-                delay: stagger(70),
+                translateY: [22, 0],
+                duration: 720,
+                delay: stagger(120),
                 ease: 'outQuad',
               },
-              140,
+              220,
             )
           }
         })
@@ -302,7 +302,7 @@ export function Features() {
     })
 
     return () => {
-      for (const obs of observers) obs.disconnect()
+      for (const fn of cleanups) fn()
       scope.revert()
     }
   }, [])
@@ -340,23 +340,23 @@ export function Features() {
         </defs>
       </svg>
 
-      <div className="relative mx-auto max-w-[1280px] px-4 sm:px-6">
+      <div className="relative mx-auto max-w-[1280px] px-5 sm:px-6">
         <div data-feat-heading className="text-center">
           <h2 id="features-heading" className="sr-only">
             {SITE.features.headingTop} {SITE.features.headingSub}
           </h2>
           <Headline ids={ids} />
           <Headline ids={ids} mobile />
-          <p data-feat-intro className="mx-auto mt-10 max-w-[60ch] md:-mt-5 text-lg leading-relaxed text-muted">{SITE.features.intro}</p>
+          <p data-feat-intro className="mx-auto mt-4 max-w-[54ch] text-sm leading-relaxed text-muted sm:mt-8 sm:max-w-[60ch] sm:text-base md:-mt-5 md:text-lg">{SITE.features.intro}</p>
         </div>
 
-        <div className="mt-12 flex flex-col gap-24 md:mt-16 md:gap-28">
+        <div className="mt-10 flex flex-col gap-14 sm:mt-14 sm:gap-20 md:mt-16 md:gap-28">
           {PROJECTS.map((project, idx) => {
             const reversed = idx % 2 === 1
             const pose = PROJECT_POSES[idx % PROJECT_POSES.length]
 
             return (
-              <article key={project.id} data-project-row className="grid items-center gap-12 lg:grid-cols-12 lg:gap-14">
+              <article key={project.id} data-project-row className="grid items-center gap-7 sm:gap-10 lg:grid-cols-12 lg:gap-14">
                 <div className={`relative min-w-0 lg:col-span-7 ${reversed ? 'lg:order-2' : 'lg:order-1'}`}>
                   {/* Bayangan lantai */}
                   <div aria-hidden="true" className="absolute -inset-x-6 -bottom-6 h-16 rounded-[50%] bg-lime opacity-40" />
@@ -373,7 +373,7 @@ export function Features() {
 
                   <div data-project-frame>
                     <div
-                      className={`relative rounded-2xl border-[3px] border-ink bg-forest p-3 shadow-[8px_10px_0_#0f1f19] transition-transform duration-200 hover:rotate-0 md:p-4 ${project.tiltClass}`}
+                      className={`relative rounded-2xl border-[3px] border-ink bg-forest p-2.5 shadow-[5px_6px_0_#0f1f19] transition-transform duration-200 hover:rotate-0 sm:p-3 sm:shadow-[8px_10px_0_#0f1f19] md:p-4 ${project.tiltClass}`}
                     >
                     <svg aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full">
                       <g mask={`url(#${fade})`} opacity="0.55">
@@ -408,22 +408,22 @@ export function Features() {
                     </span>
                   </div>
 
-                  <h3 data-project-text className="mt-4 font-sans text-2xl leading-[1.2] font-bold text-ink md:text-[32px]">
+                  <h3 data-project-text className="mt-3 font-sans text-xl leading-[1.2] font-bold text-ink sm:mt-4 sm:text-2xl md:text-[32px]">
                     {project.title}
                   </h3>
 
-                  <p data-project-text className="mt-4 max-w-[46ch] text-base leading-[1.6] text-muted">{project.description}</p>
+                  <p data-project-text className="mt-3 max-w-[46ch] text-sm leading-[1.6] text-muted sm:mt-4 sm:text-base">{project.description}</p>
 
-                  <div data-project-text className="mt-5 flex flex-wrap gap-2.5">
+                  <div data-project-text className="mt-4 flex flex-wrap gap-2 sm:mt-5 sm:gap-2.5">
                     {project.tools.map((tool) => (
                       <span key={tool}
-                        className="rounded-full border-2 border-ink/25 bg-paper px-4 py-1.5 text-xs font-bold text-ink">
+                        className="rounded-full border-2 border-ink/25 bg-paper px-3 py-1 text-[11px] font-bold text-ink sm:px-4 sm:py-1.5 sm:text-xs">
                         {tool}
                       </span>
                     ))}
                   </div>
 
-                  <div data-project-text className="mt-7 flex flex-wrap items-center gap-3">
+                  <div data-project-text className="mt-5 flex flex-wrap items-center gap-2.5 sm:mt-7 sm:gap-3">
                     <Button href={project.ctaUrl} target="_blank" rel="noreferrer">
                       {project.ctaLabel}
                       <ArrowUpRight className="h-4 w-4" strokeWidth={2.2} />

@@ -1,8 +1,9 @@
-import { createTimeline, stagger } from 'animejs'
+import { createTimeline, animate, stagger } from 'animejs'
 import { Mail } from 'lucide-react'
 import monkey from '../../assets/footer-monkey.webp'
 import { SITE } from '../../data/site'
 import { useSectionEnter } from '../../hooks/useSectionEnter'
+import { drawScribbles, prepareScribbles, startAmbientBob } from '../../utils/motion'
 
 interface FooterProps {
   onNavigateNotFound: () => void
@@ -30,7 +31,7 @@ const SOCIALS = [
   },
 ]
 
-/** Tekstur bintik hijau. */
+/** Tekstur bintik hijau (statis, tanpa animasi). */
 const NOISE = `url("data:image/svg+xml,${encodeURIComponent(
   "<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n' x='0' y='0' width='100%' height='100%' color-interpolation-filters='sRGB'><feTurbulence type='fractalNoise' baseFrequency='.65' numOctaves='1' seed='7' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .24 0 0 0 0 .81 0 0 0 0 .37 18 0 0 0 -10'/></filter><rect width='160' height='160' filter='url(#n)'/></svg>",
 )}")`
@@ -43,10 +44,13 @@ function Grain({ mask, opacity = 0.5 }: { mask: string; opacity?: number }) {
   )
 }
 
-/** Gumpalan hijau berbintik. */
+/** Gumpalan hijau berbintik (statis, tanpa animasi). */
 function Blob({ className }: { className: string }) {
   return (
-    <span aria-hidden="true" className={`pointer-events-none absolute block rounded-[50%] bg-primary/60 ${className}`}>
+    <span
+      aria-hidden="true"
+      className={`pointer-events-none absolute block rounded-[50%] bg-primary/60 ${className}`}
+    >
       <Grain mask="linear-gradient(black, black)" opacity={0.9} />
     </span>
   )
@@ -55,94 +59,141 @@ function Blob({ className }: { className: string }) {
 function Plus({ className }: { className: string }) {
   return (
     <svg aria-hidden="true" viewBox="0 0 30 30" fill="none" strokeWidth="7" strokeLinecap="round"
-      className={`pointer-events-none absolute h-6 w-6 stroke-primary ${className}`}>
-      <path d="M15 5 V25 M5 15 H25" />
+      className={`pointer-events-none absolute h-5 w-5 stroke-primary sm:h-6 sm:w-6 ${className}`}>
+      <path data-twinkle style={{ transformBox: 'fill-box', transformOrigin: 'center' }} d="M15 5 V25 M5 15 H25" />
     </svg>
   )
 }
 
 export function Footer({ onNavigateNotFound }: FooterProps) {
   const footerRef = useSectionEnter<HTMLElement>({
+    triggerRatio: 0.78,
     onReady: (el) => {
-      for (const node of el.querySelectorAll<HTMLElement>(
-        '[data-footer-peek], [data-footer-col], [data-footer-bottom]',
+      animate('[data-twinkle]', {
+        scale: [0.7, 1.15],
+        rotate: [-10, 10],
+        duration: 1300,
+        delay: stagger(200),
+        ease: 'inOutSine',
+        loop: true,
+        alternate: true,
+      })
+
+      startAmbientBob(el)
+
+      for (const node of el.querySelectorAll<HTMLElement | SVGElement>(
+        '[data-footer-plane], [data-footer-col], [data-footer-bottom]',
       )) {
         node.style.opacity = '0'
       }
+      prepareScribbles(el)
     },
-    onEnter: () => {
+    onEnter: (el) => {
       const tl = createTimeline()
-      tl.add('[data-footer-peek]', {
+
+      tl.add('[data-footer-plane]', {
         opacity: [0, 1],
-        translateY: [48, 0],
-        duration: 540,
-        ease: 'outBack(1.6)',
+        translateX: [-42, 0],
+        translateY: [26, 0],
+        rotate: [-10, 0],
+        duration: 920,
+        ease: 'outBack(1.25)',
       })
+
       tl.add(
         '[data-footer-col]',
-        { opacity: [0, 1], translateY: [20, 0], duration: 440, delay: stagger(70), ease: 'outQuad' },
-        100,
+        {
+          opacity: [0, 1],
+          translateY: [28, 0],
+          duration: 820,
+          delay: stagger(130),
+          ease: 'outQuad',
+        },
+        140,
       )
-      tl.add('[data-footer-bottom]', { opacity: [0, 1], translateY: [12, 0], duration: 400, ease: 'outQuad' }, 300)
+
+      tl.add(
+        '[data-footer-bottom]',
+        {
+          opacity: [0, 1],
+          translateY: [18, 0],
+          duration: 740,
+          ease: 'outQuad',
+        },
+        520,
+      )
+
+      drawScribbles(el, { delay: 440, duration: 1150 })
     },
   })
 
   const socialClass =
-    'flex h-11 w-11 items-center justify-center rounded-full border-2 border-on-dark/80 text-on-dark transition-colors hover:border-primary hover:text-primary'
+    'flex h-10 w-10 items-center justify-center rounded-full border-2 border-on-dark/80 text-on-dark transition-colors hover:border-primary hover:text-primary sm:h-11 sm:w-11'
 
   return (
-    <footer ref={footerRef} className="relative overflow-hidden bg-canvas pt-28 text-on-dark">
-      {/* Gumpalan di belakang lengkungan */}
-      <Blob className="top-12 -left-16 h-28 w-40" />
-      <Blob className="top-32 left-8 h-16 w-28" />
-      <Blob className="top-28 -right-10 h-24 w-28" />
-      <Plus className="top-16 right-3" />
+    <footer ref={footerRef} className="relative overflow-hidden bg-canvas pt-20 text-on-dark sm:pt-24 md:pt-28">
+      {/* Gumpalan di belakang lengkungan (statis) */}
+      <Blob className="top-10 -left-16 h-24 w-32 sm:top-12 sm:h-28 sm:w-40" />
+      <Blob className="top-28 left-8 hidden h-16 w-28 sm:top-32 sm:block" />
+      <Blob className="top-24 -right-10 h-20 w-24 sm:top-28 sm:h-24 sm:w-28" />
+      <Plus className="top-12 right-4 sm:top-16 sm:right-3" />
 
-      {/* Monyet mengintip dari balik tepi footer */}
-      <div
-        data-footer-peek
-        className="pointer-events-none absolute top-[69px] right-[4%] z-10 w-[170px] md:top-[29px] md:right-[6%] md:w-[260px]"
-      >
-        <img src={monkey} alt="Maskot monyet mengintip dari tepi atas footer" className="block w-full rotate-[5deg]" />
+      {/* Monyet mengintip dari balik tepi footer (statis) */}
+      <div className="pointer-events-none absolute top-[34px] right-[4%] z-10 w-[136px] sm:top-[52px] sm:w-[170px] md:top-[29px] md:right-[6%] md:w-[260px]">
+        <img
+          src={monkey}
+          alt="Maskot monyet mengintip dari tepi atas footer"
+          draggable={false}
+          className="block w-full rotate-[5deg] select-none"
+        />
       </div>
 
       {/* Tepi atas melengkung */}
-      <svg aria-hidden="true" viewBox="0 0 1440 80" preserveAspectRatio="none" className="relative block h-20 w-full">
+      <svg aria-hidden="true" viewBox="0 0 1440 80" preserveAspectRatio="none" className="relative block h-14 w-full sm:h-18 md:h-20">
         <path className="fill-ink" d="M0 20 C200 6 380 4 560 4 C900 4 1200 22 1440 54 V81 H0Z" />
       </svg>
 
       <div className="relative -mt-px bg-ink">
         <Grain mask="linear-gradient(transparent 45%, black)" opacity={0.35} />
-        <Blob className="top-1/2 -left-20 h-24 w-32 -rotate-45" />
-        <Blob className="top-1/2 -right-16 h-28 w-40 -rotate-45" />
+        <Blob className="top-1/2 -left-20 h-20 w-28 -rotate-45 sm:h-24 sm:w-32" />
+        <Blob className="top-1/2 -right-16 h-24 w-32 -rotate-45 sm:h-28 sm:w-40" />
 
         {/* Pesawat kertas */}
-        <svg aria-hidden="true" viewBox="0 0 270 210" className="pointer-events-none absolute top-6 right-6 hidden w-56 xl:block">
-          <path d="M110 48 C190 45 250 75 242 125 C235 170 175 195 172 165 C170 135 225 140 264 194" fill="none"
-            className="stroke-on-dark" strokeWidth="2.5" strokeDasharray="10 9" strokeLinecap="round" />
-          <path d="M4 12 L106 3 L65 75 L45 40Z M45 40 L106 3" className="fill-primary stroke-forest" strokeWidth="4" strokeLinejoin="round" />
+        <svg
+          data-footer-plane
+          aria-hidden="true"
+          viewBox="0 0 270 210"
+          className="pointer-events-none absolute top-6 right-6 hidden w-56 xl:block"
+        >
+          <g data-bob="7" style={{ transformBox: 'fill-box', transformOrigin: 'center' }}>
+            <path d="M110 48 C190 45 250 75 242 125 C235 170 175 195 172 165 C170 135 225 140 264 194" fill="none"
+              className="stroke-on-dark" strokeWidth="2.5" strokeDasharray="10 9" strokeLinecap="round" />
+            <path d="M4 12 L106 3 L65 75 L45 40Z M45 40 L106 3" className="fill-primary stroke-forest" strokeWidth="4" strokeLinejoin="round" />
+          </g>
         </svg>
         <Plus className="top-8 right-8" />
         <Plus className="right-32 bottom-28 hidden md:block" />
         <Plus className="top-20 left-4" />
 
-        <div className="relative mx-auto max-w-[1200px] px-6 pt-8 pb-10">
-          <div className="grid grid-cols-2 gap-10 md:grid-cols-4 xl:grid-cols-[1.7fr_1fr_1fr_1fr_1fr_0.6fr]">
+        <div className="relative mx-auto max-w-[1200px] px-5 pt-6 pb-8 sm:px-6 sm:pt-8 sm:pb-10">
+          <div className="grid grid-cols-2 gap-x-6 gap-y-8 sm:gap-10 md:grid-cols-4 xl:grid-cols-[1.7fr_1fr_1fr_1fr_1fr_0.6fr]">
             <div data-footer-col className="col-span-2 md:col-span-4 xl:col-span-1">
-              <a href="#beranda" className="flex items-center gap-4">
-                <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary font-display text-3xl text-ink">J</span>
-                <span className="font-display text-4xl uppercase">JULLTWN</span>
+              <a href="#beranda" className="inline-flex items-center gap-3 sm:gap-4">
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary font-display text-2xl text-ink sm:h-12 sm:w-12 sm:text-3xl">J</span>
+                <span className="font-display text-3xl uppercase sm:text-4xl">JULLTWN</span>
               </a>
-              <p className="mt-5 max-w-[22ch] text-lg leading-snug">Turning ideas into engaging digital experiences.</p>
-              <svg aria-hidden="true" viewBox="0 0 110 24" fill="none" className="mt-2 w-28 stroke-primary"
+              <p className="mt-4 max-w-[24ch] text-base leading-snug sm:mt-5 sm:text-lg">
+                Turning ideas into engaging digital experiences.
+              </p>
+              <svg aria-hidden="true" viewBox="0 0 110 24" fill="none" className="mt-2 w-24 stroke-primary sm:w-28"
                 strokeWidth="5" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M4 12 C35 7 70 4 104 6 L28 19 C45 16 60 16 76 17" />
+                <path data-scribble d="M4 12 C35 7 70 4 104 6 L28 19 C45 16 60 16 76 17" />
               </svg>
-              <ul className="mt-6 flex gap-4">
+              <ul className="mt-5 flex gap-3 sm:mt-6 sm:gap-4">
                 {SOCIALS.map((s) => (
                   <li key={s.label}>
                     <a href={s.href} target="_blank" rel="noreferrer" aria-label={s.label} className={socialClass}>
-                      <svg aria-hidden="true" viewBox={s.viewBox} className="h-5 w-5 fill-current">
+                      <svg aria-hidden="true" viewBox={s.viewBox} className="h-4.5 w-4.5 fill-current sm:h-5 sm:w-5">
                         <path d={s.path} />
                       </svg>
                     </a>
@@ -150,7 +201,7 @@ export function Footer({ onNavigateNotFound }: FooterProps) {
                 ))}
                 <li>
                   <a href={`mailto:${SITE.email}`} aria-label="Email" className={socialClass}>
-                    <Mail className="h-5 w-5" />
+                    <Mail className="h-4.5 w-4.5 sm:h-5 sm:w-5" />
                   </a>
                 </li>
               </ul>
@@ -158,12 +209,12 @@ export function Footer({ onNavigateNotFound }: FooterProps) {
 
             {SITE.footer.columns.map((col) => (
               <div data-footer-col key={col.title}>
-                <h3 className="font-sans text-base font-extrabold text-lime uppercase">{col.title}</h3>
-                <svg aria-hidden="true" viewBox="0 0 80 10" fill="none" className="mt-1 w-20 stroke-primary"
+                <h3 className="font-sans text-sm font-extrabold text-lime uppercase sm:text-base">{col.title}</h3>
+                <svg aria-hidden="true" viewBox="0 0 80 10" fill="none" className="mt-1 w-16 stroke-primary sm:w-20"
                   strokeWidth="4" strokeLinecap="round">
-                  <path d="M3 8 Q35 2 76 3" />
+                  <path data-scribble d="M3 8 Q35 2 76 3" />
                 </svg>
-                <ul className="mt-5 flex flex-col gap-3">
+                <ul className="mt-4 flex flex-col gap-2.5 sm:mt-5 sm:gap-3">
                   {col.links.map((link) => {
                     const isExternal = 'external' in link && link.external
                     return (
@@ -184,12 +235,12 @@ export function Footer({ onNavigateNotFound }: FooterProps) {
             ))}
           </div>
 
-          <div data-footer-bottom className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-lime/60 pt-6 text-sm text-on-dark/70 sm:flex-row sm:items-center">
+          <div data-footer-bottom className="mt-9 flex flex-col items-start justify-between gap-4 border-t border-lime/60 pt-5 text-xs text-on-dark/70 sm:mt-12 sm:flex-row sm:items-center sm:pt-6 sm:text-sm">
             <p>{SITE.footer.copyright}</p>
             <button
               type="button"
               onClick={onNavigateNotFound}
-              className="flex cursor-pointer items-center gap-2 rounded-full border-2 border-lime/70 px-4 py-1.5 text-sm text-lime transition-colors hover:bg-lime hover:text-ink"
+              className="flex cursor-pointer items-center gap-2 rounded-full border-2 border-lime/70 px-3.5 py-1.5 text-xs text-lime transition-colors hover:bg-lime hover:text-ink sm:px-4 sm:text-sm"
             >
               <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full bg-primary" />
               Pratinjau 404

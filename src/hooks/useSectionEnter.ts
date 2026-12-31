@@ -1,28 +1,26 @@
 import { useEffect, useRef } from 'react'
 import { createScope, type Scope } from 'animejs'
+import { observeOnScreen } from '../utils/motion'
 
 interface UseSectionEnterOptions {
   /** Called immediately when mounted (only when reduced-motion is off) to run ambient loops or stage elements. */
   onReady?: (el: HTMLElement) => void
-  /** Called once when the element enters the viewport (or is already visible / scrolled past). */
+  /** Called once when the element reaches the trigger line in the viewport. */
   onEnter: (el: HTMLElement) => void
-  /** IntersectionObserver threshold. Defaults to 0.08. */
-  threshold?: number
-  /** IntersectionObserver rootMargin. Defaults to '0px 0px -6% 0px'. */
-  rootMargin?: string
+  /** Viewport height ratio (0 = top, 1 = bottom). Defaults to 0.62 (middle of screen). */
+  triggerRatio?: number
   /** Optional gate — if false, waits until enabled becomes true before firing onEnter. */
   enabled?: boolean
 }
 
 /**
- * Triggers an Anime.js v5 entrance choreography once when a section enters the viewport.
- * Respects `prefers-reduced-motion` and cleans up its scope on unmount.
+ * Triggers an Anime.js v5 entrance choreography once when a section enters the middle of the screen.
+ * Respects `prefers-reduced-motion`, includes a bottom-of-page safety net, and cleans up on unmount.
  */
 export function useSectionEnter<T extends HTMLElement>({
   onReady,
   onEnter,
-  threshold = 0.04,
-  rootMargin = '0px 0px -2% 0px',
+  triggerRatio = 0.62,
   enabled = true,
 }: UseSectionEnterOptions) {
   const root = useRef<T>(null)
@@ -39,7 +37,7 @@ export function useSectionEnter<T extends HTMLElement>({
     const el = root.current
     if (!el) return
 
-    let observer: IntersectionObserver | null = null
+    let stopObserve: (() => void) | null = null
     let scope: Scope | null = null
 
     scope = createScope({
@@ -50,43 +48,24 @@ export function useSectionEnter<T extends HTMLElement>({
 
       onReadyRef.current?.(el)
 
-      if (!enabled) return
-      if (hasEntered.current) return
+      if (!enabled || hasEntered.current) return
 
-      const trigger = () => {
-        if (hasEntered.current) return
-        hasEntered.current = true
-        observer?.disconnect()
-        onEnterRef.current(el)
-      }
-
-      // If already in or above the viewport on mount/enable, trigger immediately
-      const rect = el.getBoundingClientRect()
-      if (rect.top < window.innerHeight * 0.98) {
-        trigger()
-        return
-      }
-
-      observer = new IntersectionObserver(
-        (entries) => {
-          for (const entry of entries) {
-            if (entry.isIntersecting || entry.boundingClientRect.top < window.innerHeight * 0.98) {
-              trigger()
-              break
-            }
-          }
+      stopObserve = observeOnScreen(
+        el,
+        () => {
+          if (hasEntered.current) return
+          hasEntered.current = true
+          onEnterRef.current(el)
         },
-        { threshold, rootMargin },
+        { triggerRatio },
       )
-
-      observer.observe(el)
     })
 
     return () => {
-      observer?.disconnect()
+      stopObserve?.()
       scope?.revert()
     }
-  }, [enabled, rootMargin, threshold])
+  }, [enabled, triggerRatio])
 
   return root
 }
