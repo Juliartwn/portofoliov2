@@ -28,17 +28,16 @@ export const SITE = {
   logoWall: {
     eyebrow: 'Alat tempur desain & kode',
     heading: 'TOOLS YANG SAYA PAKAI',
-    note: 'Murni tools yang menemani proyek pribadi website, desain UI/UX, dan pengalaman magang saya.',
+    note: 'Tools yang menemani proyek pribadi website, desain UI/UX, dan pengalaman magang saya.',
   },
   carousel: {
     marqueeWords: ['BIKIN.', 'TANGKAP.', 'PERBAIKI.'],
   },
   features: {
     headingTop: 'SEMUA PROYEK',
-    headingSub: 'DALAM SATU TEMPAT',
-    headingBig: 'MURNI EKSPERIMEN',
+    headingSub: 'PERSONAL ARCHIVE',
     intro:
-      'Semua yang tampil di sini saya bangun sendiri dari nol — mulai dari riset UI/UX, merancang sistem komponen, sampai ngoding website yang responsif.',
+      'Semua yang tampil di sini saya bangun sendiri dari nol, mulai dari riset UI/UX, merancang sistem komponen, sampai ngoding website yang responsif.',
   },
   stackWheel: {
     headingTop: 'APA PUN YANG MAU',

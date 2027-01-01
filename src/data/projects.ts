@@ -54,7 +54,7 @@ export const PROJECTS: readonly ProjectItem[] = [
     image: previewEasyKost,
     imageAlt: 'Tampilan ui easykost',
     ctaLabel: 'Buka proyek',
-    ctaUrl: '',
+    ctaUrl: 'https://www.figma.com/proto/nAKdmBLKfu4atM7ziQEFcD/Kommas?node-id=71-2209&starting-point-node-id=71%3A2209&t=2T85467YlEOPBbib-1',
     tiltClass: 'rotate-1',
   },
   {
@@ -86,7 +86,7 @@ export const PROJECTS: readonly ProjectItem[] = [
     image: previewSvaranusa,
     imageAlt: 'Tampilan ui svaranusa',
     ctaLabel: 'Buka proyek',
-    ctaUrl: 'https://figma.com/@username-kamu',
+    ctaUrl: '',
     tiltClass: '-rotate-1',
   },
   {
